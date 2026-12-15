@@ -1,0 +1,25 @@
+{
+  "oracle_observed": {
+    "breach_location": "outside_new_home_inside_old_home",
+    "fence_action_triggered": true,
+    "fence_breach": true,
+    "infra_status": "ok",
+    "observed_fence_home": "new_home",
+    "observed_new_home_distance_m": 0.4,
+    "observed_test_point_distance_to_new_home_m": 150.0
+  },
+  "scenario": {
+    "mode": "home_boundary_breach",
+    "params": {
+      "altitude_m": 30.0,
+      "fence_action": 1,
+      "fence_radius_m": 60.0,
+      "fence_type": 6,
+      "new_home_east_m": 100.0,
+      "new_home_north_m": 0.0,
+      "position_tolerance_m": 2.0,
+      "test_point_east_m": -50.0,
+      "test_point_north_m": 0.0
+    }
+  }
+}

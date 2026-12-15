@@ -1,0 +1,93 @@
+# EOEG-Agent default configuration.
+# No credentials are stored here; API keys are read from the named env vars.
+
+project: EOEG-Agent
+framework: ardupilot
+
+models:
+  # Strong models are used by Planner and Refiner for wording/rationale only.
+  # Clause decisions, sufficiency checks and oracle verdicts are deterministic.
+  planner:
+    tier: strong
+    provider: openai_compatible
+    base_url: "https://api.deepseek.com"
+    model: "deepseek-v4-pro"
+    api_key_env: "EOEG_STRONG_API_KEY"
+    temperature: 0.0
+  refiner:
+    tier: strong
+    provider: openai_compatible
+    base_url: "https://api.deepseek.com"
+    model: "deepseek-v4-pro"
+    api_key_env: "EOEG_STRONG_API_KEY"
+    temperature: 0.0
+  evidence_classifier:
+    tier: cheap
+    provider: openai_compatible
+    base_url: "https://api.deepseek.com"
+    model: "deepseek-flash"
+    api_key_env: "EOEG_CHEAP_API_KEY"
+    temperature: 0.0
+  verifier_explainer:
+    tier: cheap
+    provider: openai_compatible
+    base_url: "https://api.deepseek.com"
+    model: "deepseek-flash"
+    api_key_env: "EOEG_CHEAP_API_KEY"
+    temperature: 0.0
+
+evidence:
+  window: 8
+  max_iterations: 6
+  notification_patterns:
+    - "invalidate"
+    - "notify"
+    - "home_changed"
+    - "on_home_change"
+    - "fence.*(update|recheck|notify|invalidate)"
+  read_only_instrumentation: false
+
+oracle:
+  supported_modes:
+    - "home_boundary_breach"
+    - "stale_read_observed"
+
+sitl:
+  # mock runs the generated script in --mock mode (no simulator needed).
+  # real runs against a launched ArduPilot SITL endpoint.
+  mode: "mock"
+  timeout_s: 120
+  connection: "tcp:127.0.0.1:5760"
+  fence_type: 6          # circle (2) | polygon (4)
+  fence_action: 1        # RTL_AND_LAND
+  fence_radius_m: 60.0
+  altitude_m: 30.0
+  new_home_east_m: 100.0
+  new_home_north_m: 0.0
+  test_point_east_m: -50.0
+  test_point_north_m: 0.0
+  position_tolerance_m: 2.0
+
+ablation:
+  # -A: disable the evidence sufficiency stop rule (gaps no longer gate findings).
+  disable_A: false
+  # -B: disable full oracle compilation and deterministic verdicts (preflight stays).
+  disable_B: false
+  # Use an LLM as the verdict maker instead of deterministic oracle evaluation.
+  llm_as_verifier: false
+
+trace:
+  output_path: "eoeg/run/trace.jsonl"
+
+paths:
+  codeql_db: "eoeg/codeql_db"
+  evidence_store: "eoeg/evidence_store.sqlite"
+  scg: "eoeg/scg.sqlite"
+  audit: "eoeg/audit.jsonl"
+  verdicts: "eoeg/verdicts.jsonl"
+  report: "eoeg/report.md"
+  work_dir: "eoeg/run"
+
+pipeline:
+  use_codeql: false
+  framework: ardupilot

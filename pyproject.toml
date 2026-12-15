@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eoeg-agent"
+version = "0.1.0"
+description = "EOEG-Agent: evidence-gated cross-module state-logic vulnerability auditing with deterministic oracle compilation."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymavlink>=2.4",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-mock>=3.14.1",
+]
+
+[project.scripts]
+eoeg = "eoeg.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eoeg = ["default_config.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/eoeg"]
+markers = [
+    "sitl: tests that require a real ArduPilot SITL instance; skipped by default",
+]

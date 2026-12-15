@@ -1,0 +1,11 @@
+{"args": {"state": "ahrs_home"}, "event": "tool_call", "summary": {"bridges": 4, "readers": 2, "records": 8, "writers": 2}, "tool": "query_state_contract", "ts": "2026-12-15T04:06:13.173869+00:00"}
+{"args": {"command": "MAV_CMD_DO_SET_HOME"}, "event": "tool_call", "summary": {"edges": 6}, "tool": "query_write_path", "ts": "2026-12-15T04:06:13.174493+00:00"}
+{"args": {"module": "AC_Fence", "state": "ahrs_home"}, "event": "tool_call", "summary": {"hits": 2}, "tool": "grep_state_usage", "ts": "2026-12-15T04:06:13.174690+00:00"}
+{"args": {"location": "libraries/GCS_MAVLink/GCS_Common.cpp:7", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 12}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175052+00:00"}
+{"args": {"location": "libraries/GCS_MAVLink/GCS_Common.cpp:8", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 12}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175146+00:00"}
+{"args": {"location": "ArduCopter/commands.cpp:3", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 4}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175202+00:00"}
+{"args": {"location": "libraries/AP_AHRS/AP_AHRS.cpp:4", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 6}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175251+00:00"}
+{"args": {"location": "libraries/AC_Fence/AC_Fence.cpp:8", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 10}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175299+00:00"}
+{"args": {"location": "libraries/AC_Fence/AC_Fence.cpp:4", "window": 8}, "event": "tool_call", "summary": {"exists": true, "lines": 10}, "tool": "read_evidence", "ts": "2026-12-15T04:06:13.175345+00:00"}
+{"args": {"patterns": ["invalidate", "notify", "home_changed", "on_home_change", "fence.*(update|recheck|notify|invalidate)"], "reader_module": "AC_Fence"}, "event": "tool_call", "summary": {"hit": false, "matches": 0, "record_id": "ev-93acfe145f4b7f8d"}, "tool": "check_notification", "ts": "2026-12-15T04:06:13.175853+00:00"}
+{"disable_A": false, "event": "gate_decision", "finding_id": "finding-91bc648cac6f1dd1", "missing": [], "status": "finding_with_evidence", "ts": "2026-12-15T04:06:13.176064+00:00"}

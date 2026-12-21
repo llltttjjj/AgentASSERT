@@ -81,20 +81,24 @@
 |---|---|---|---|
 | R1_fence_breach_observed | outside_new_home_inside_old_home | outside_new_home_inside_old_home | True |
 | R2_fence_action_triggered | True | True | True |
-| R3_home_relocated | 0.4 | 2.0 | True |
-| R4_test_point_outside_new_home | 150.0 | 62.0 | True |
+| R3_home_relocated | 0.0 | 2.0 | True |
+| R4_test_point_outside_new_home | 142.94 | 62.0 | True |
 
 #### Reproduction
 
-- **Synthesized SITL script**: `eoeg/run/finding-91bc648cac6f1dd1/oracle_experiment.py`
+- **Synthesized SITL script**: `AgentASSERT/eoeg/pocs/poc_home_relocation.py`
 
 ```bash
+# 从 AgentASSERT/ 目录执行
+cd /home/trix/Desktop/drone-audit-agent-82C0/AgentASSERT
 PYTHONPATH=src .venv/bin/python -m eoeg.cli run-pipeline \
-  --repo reference/ardupilot --no-human-evidence --sitl-mode mock
+  --repo ../reference/ardupilot --no-human-evidence --sitl-mode real
 ```
+
+> `waf` 仅存在于 `reference/ardupilot/` 下，构建时请先执行 `cd /home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot && ./waf configure --board sitl && ./waf copter -j8`。
 
 #### SITL Log Excerpt
 
 ```text
-{"breach_location": "outside_new_home_inside_old_home", "fence_action_triggered": true, "fence_breach": true, "infra_status": "ok", "observed_fence_home": "new_home", "observed_new_home_distance_m": 0.4, "observed_test_point_distance_to_new_home_m": 150.0}
+ "observed_fence_home": "new_home", "observed_new_home_distance_m": 0.0, "observed_test_point_distance_to_new_home_m": 142.94, "observed_test_point_distance_to_old_home_m": 42.94, "reached_test_point": true, "set_home_ack": 0, "takeoff_alt_m": 9.503}, "scenario": {"deterministic": true, "geometry": {"dist_test_to_new_home_m": 150.0, "dist_test_to_old_home_m": 50.0, "new_home": [100.0, 0.0], "new_home_lat": -35.363261, "new_home_lon": 149.1663316, "old_home": [0.0, 0.0], "origin": {"lat": -35.363261, "lon": 149.16523}, "test_point": [-50.0, 0.0], "test_point_lat": -35.363261, "test_point_lon": 149.1646792}, "mode": "home_boundary_breach", "oracle_rules": [{"description": "Fence logic reports the test point (inside old fence, outside new-home fence) as a breach after home relocation.", "expr": "observed.breach_location == 'outside_new_home_inside_old_home'", "field": "breach_location", "id": "R1_fence_breach_observed", "op": "eq", "value": "outside_new_home_inside_old_home"}, {"description": "Configured fence action/failsafe was triggered.", "expr": "observed.fence_action_triggered == True", "field": "fence_action_triggered", "id": "R2_fence_action_triggered", "op": "eq", "value": tr
 ```

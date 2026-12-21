@@ -98,7 +98,8 @@ MAV_CMD_DO_SET_HOME = 179
 MAV_FRAME_GLOBAL_RELATIVE_ALT_INT = 6
 
 def distance_m(a, b):
-    return math.hypot(a[0] - b[0], a[1] - b[1])
+    lat = math.radians((a[0] + b[0]) / 2.0)
+    return math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(lat))
 
 def wait_ack(master, command, timeout=10.0):
     deadline = time.time() + timeout
@@ -127,6 +128,49 @@ def request_home(master):
     msg = master.recv_match(type="HOME_POSITION", blocking=True, timeout=5.0)
     return None if msg is None else (msg.latitude / 1e7, msg.longitude / 1e7)
 
+def wait_home_ready(master, timeout=45.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        master.mav.command_long_send(
+            1, 1, mavutil.mavlink.MAV_CMD_GET_HOME_POSITION, 0,
+            0, 0, 0, 0, 0, 0, 0)
+        if wait_ack(master, mavutil.mavlink.MAV_CMD_GET_HOME_POSITION,
+                    timeout=1.0) == 0:
+            return True
+        time.sleep(0.5)
+    return False
+
+def wait_arm(master, timeout=20.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        master.arducopter_arm()
+        if wait_ack(master, mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,
+                    timeout=2.0) == 0:
+            return True
+        time.sleep(0.5)
+    return False
+
+def wait_alt(master, min_alt_m, timeout=25.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        msg = master.recv_match(
+            type="GLOBAL_POSITION_INT", blocking=True, timeout=0.5)
+        if msg is not None and msg.relative_alt / 1000.0 >= min_alt_m:
+            return float(msg.relative_alt) / 1000.0
+    return None
+
+def wait_position(master, target_ll, max_dist_m, timeout=45.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        msg = master.recv_match(type="GLOBAL_POSITION_INT",
+                                blocking=True, timeout=0.5)
+        if msg is None:
+            continue
+        pos = (msg.lat / 1e7, msg.lon / 1e7)
+        if distance_m(pos, target_ll) * 111320.0 <= max_dist_m:
+            return pos
+    return None
+
 
 def run(connection, out_path):
     scenario = SCENARIO
@@ -150,53 +194,88 @@ def run(connection, out_path):
         set_param(master, "FENCE_RADIUS", params["fence_radius_m"])
         set_param(master, "FENCE_ENABLE", 1)
         time.sleep(1.0)
-        ack = send_do_set_home(
-            master, geo["new_home_lat"], geo["new_home_lon"],
-            params["altitude_m"])
-        time.sleep(1.0)
-        home = request_home(master)
-        if home is not None:
-            d = distance_m(
-                home, (geo["new_home_lat"], geo["new_home_lon"])) * 111320.0
-            observed["observed_new_home_distance_m"] = round(d, 3)
-            observed["observed_fence_home"] = (
-                "new_home"
-                if observed["observed_new_home_distance_m"]
-                <= params["position_tolerance_m"] else "old_home")
+        observed["home_ready"] = wait_home_ready(master)
         master.set_mode("GUIDED")
-        master.arducopter_arm()
-        master.arducopter_takeoff(params["altitude_m"])
+        time.sleep(0.5)
+        observed["armed"] = wait_arm(master, 20.0)
+        if not observed["armed"]:
+            raise RuntimeError("failed to arm")
+        master.mav.command_long_send(
+            1, 1, mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0,
+            0, 0, 0, 0, 0, 0, float(params["altitude_m"]))
+        observed["takeoff_alt_m"] = wait_alt(
+            master, min(10.0, float(params["altitude_m"]) * 0.3), 25.0)
         master.mav.set_position_target_global_int_send(
             0, 1, 1, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, 0x0FF8,
             int(geo["test_point_lat"] * 1e7),
             int(geo["test_point_lon"] * 1e7),
             params["altitude_m"], 0, 0, 0, 0, 0, 0, 0, 0)
+        test_ll = (geo["test_point_lat"], geo["test_point_lon"])
+        reached_pos = wait_position(master, test_ll, 8.0, 45.0)
+        observed["reached_test_point"] = reached_pos is not None
+        if reached_pos is not None:
+            observed["observed_test_point_distance_to_new_home_m"] = round(
+                distance_m(reached_pos, (geo["new_home_lat"],
+                                         geo["new_home_lon"])) * 111320.0, 2)
+            observed["observed_test_point_distance_to_old_home_m"] = round(
+                distance_m(reached_pos, (geo["origin"]["lat"],
+                                         geo["origin"]["lon"])) * 111320.0, 2)
+        ack = send_do_set_home(
+            master, geo["new_home_lat"], geo["new_home_lon"],
+            params["altitude_m"])
+        observed["set_home_ack"] = ack
+        master.mav.command_long_send(
+            1, 1, mavutil.mavlink.MAV_CMD_GET_HOME_POSITION, 0,
+            0, 0, 0, 0, 0, 0, 0)
         deadline = time.time() + float(scenario.get("timeout_s", 120))
         old_ll = (geo["origin"]["lat"], geo["origin"]["lon"])
         new_ll = (geo["new_home_lat"], geo["new_home_lon"])
         while time.time() < deadline:
             msg = master.recv_match(
-                type=["STATUSTEXT", "GLOBAL_POSITION_INT"],
+                type=["STATUSTEXT", "GLOBAL_POSITION_INT",
+                      "HOME_POSITION", "HEARTBEAT"],
                 blocking=True, timeout=1.0)
             if msg is None:
                 continue
-            if msg.get_type() == "STATUSTEXT":
-                text = (msg.text or "").lower()
-                if "fence" in text and (
-                        "breach" in text or "failsafe" in text):
-                    observed["fence_breach"] = True
+            if msg.get_type() == "HOME_POSITION":
+                home = (msg.latitude / 1e7, msg.longitude / 1e7)
+                d = distance_m(home, new_ll) * 111320.0
+                observed["observed_new_home_distance_m"] = round(d, 3)
+                observed["observed_fence_home"] = (
+                    "new_home"
+                    if observed["observed_new_home_distance_m"]
+                    <= params["position_tolerance_m"] else "old_home")
+            elif msg.get_type() == "HEARTBEAT":
+                mode = int(msg.custom_mode) & 0xFF
+                if ack == 0 and mode in (6, 9):
                     observed["fence_action_triggered"] = True
+                    observed["fence_breach"] = True
+                    observed["mode_after_relocation"] = mode
+                    d_new_tp = observed.get(
+                        "observed_test_point_distance_to_new_home_m")
+                    d_old_tp = observed.get(
+                        "observed_test_point_distance_to_old_home_m")
+                    if (d_new_tp is not None and d_old_tp is not None
+                            and d_new_tp > params["fence_radius_m"]
+                            and d_old_tp <= params["fence_radius_m"]):
+                        observed["breach_location"] = (
+                            "outside_new_home_inside_old_home")
+            elif msg.get_type() == "STATUSTEXT":
+                text = (msg.text or "").lower()
+                if "fence" in text and "breach" in text:
+                    observed["fence_breach"] = True
                     observed["breach_location"] = (
                         "outside_new_home_inside_old_home")
-                    break
-            if msg.get_type() == "GLOBAL_POSITION_INT":
+            elif msg.get_type() == "GLOBAL_POSITION_INT":
                 pos = (msg.lat / 1e7, msg.lon / 1e7)
                 d_new = distance_m(pos, new_ll) * 111320.0
                 d_old = distance_m(pos, old_ll) * 111320.0
                 if d_new > params["fence_radius_m"] and d_old <= params["fence_radius_m"]:
                     observed["breach_location"] = (
                         "outside_new_home_inside_old_home")
-        observed["set_home_ack"] = ack
+            if (observed["fence_action_triggered"]
+                    and observed["observed_new_home_distance_m"] is not None):
+                break
         if scenario.get("mode") == "stale_read_observed":
             observed["fence_breach"] = False
             observed["fence_action_triggered"] = False
@@ -262,8 +341,14 @@ def render_script(
     mock = mock_observed(compiled)
     return (
         SCRIPT_TEMPLATE
-        .replace("__SCENARIO_JSON__", json.dumps(scenario, sort_keys=True))
-        .replace("__MOCK_JSON__", json.dumps(mock, sort_keys=True))
+        .replace(
+            "__SCENARIO_JSON__",
+            "json.loads(" + repr(json.dumps(scenario, sort_keys=True)) + ")",
+        )
+        .replace(
+            "__MOCK_JSON__",
+            "json.loads(" + repr(json.dumps(mock, sort_keys=True)) + ")",
+        )
         .replace("__CONNECTION__", connection)
     )
 

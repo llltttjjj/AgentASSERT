@@ -1,0 +1,76 @@
+{
+  "after_spam_stops": {
+    "elapsed_wall_s": 4.13,
+    "mode": 6,
+    "mode_triggered": true
+  },
+  "armed": true,
+  "backup_crossed": true,
+  "backup_radius_m": 64.0,
+  "fence_breach_texts": [],
+  "guided_ack": {
+    "mode": 4,
+    "ok": true
+  },
+  "guided_after_rtl": {
+    "mode": 4,
+    "ok": true
+  },
+  "home_ready": true,
+  "home_relocation": {
+    "ack": 0,
+    "approx_vehicle_distance_m": 84.0,
+    "backup_radius_est_m": 64.0,
+    "new_home_north_m": -40.0
+  },
+  "initial_breach": {
+    "max_dist_m": 44.0,
+    "mode": 6
+  },
+  "initial_radius_m": 60.0,
+  "manual_recovery_started_count": 1,
+  "manual_recovery_window_ms": 10000,
+  "mode_before_spam": 4,
+  "params_set": {
+    "FENCE_ACTION": true,
+    "FENCE_ENABLE": true,
+    "FENCE_OPTIONS": true,
+    "FENCE_RADIUS": true,
+    "FENCE_TYPE": true
+  },
+  "reached_inside_target": {
+    "max_dist_m": 44.0,
+    "reached": true
+  },
+  "scenario": "fence_manual_recovery_window_reset",
+  "shrunk_radius_m": 40.0,
+  "statustexts": [
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "PreArm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "EKF3 IMU0 is using GPS",
+    "EKF3 IMU1 is using GPS",
+    "Arming motors",
+    "Circle fence breached",
+    "Manual recovery started",
+    "Manual recovery started"
+  ],
+  "success": true,
+  "suppression": {
+    "elapsed_sim_s": 59.3,
+    "elapsed_wall_s": 30.02,
+    "failed_flips": 0,
+    "flips": 24,
+    "max_dist_m": 52.9,
+    "max_reset_interval_sim_ms": 3500,
+    "min_dist_m": 44.6,
+    "reset_interval_below_window": true,
+    "uncommanded_rtl_or_land": false
+  },
+  "takeoff_alt_m": 10.178
+}

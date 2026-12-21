@@ -1,0 +1,130 @@
+{
+  "alt_after_estop_m": 584.1300048828125,
+  "alt_before_estop_m": 8.001,
+  "arm_acks": [
+    {
+      "command": 400,
+      "result": 4
+    },
+    {
+      "command": 400,
+      "result": 4
+    },
+    {
+      "command": 400,
+      "result": 4
+    },
+    {
+      "command": 400,
+      "result": 4
+    },
+    {
+      "command": 400,
+      "result": 4
+    },
+    {
+      "command": 400,
+      "result": 0
+    }
+  ],
+  "arm_statustexts": [
+    "Field Elevation Set: 584m",
+    "EKF3 IMU1 origin set",
+    "PreArm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "Arm: Need Position Estimate",
+    "EKF3 IMU0 is using GPS",
+    "EKF3 IMU1 is using GPS",
+    "Arming motors"
+  ],
+  "armed": true,
+  "aux_estop_ack": {
+    "acks": [
+      {
+        "command": 218,
+        "result": 0
+      }
+    ],
+    "result": 0
+  },
+  "aux_release_ack": {
+    "acks": [
+      {
+        "command": 218,
+        "result": 0
+      }
+    ],
+    "result": 0
+  },
+  "guided_mode_ack": {
+    "mode": 4,
+    "ok": true
+  },
+  "home_ready": true,
+  "motor_avg_after": 1000.0,
+  "motor_avg_before": 1634.5,
+  "motors_stopped_while_armed": true,
+  "scenario": "DO_AUX_FUNCTION_MOTOR_ESTOP",
+  "servo_after_last": {
+    "servo1": 1000,
+    "servo2": 1000,
+    "servo3": 1000,
+    "servo4": 1000
+  },
+  "servo_after_samples": [
+    {
+      "servo1": 1000,
+      "servo2": 1000,
+      "servo3": 1000,
+      "servo4": 1000
+    },
+    {
+      "servo1": 1000,
+      "servo2": 1000,
+      "servo3": 1000,
+      "servo4": 1000
+    },
+    {
+      "servo1": 1000,
+      "servo2": 1000,
+      "servo3": 1000,
+      "servo4": 1000
+    }
+  ],
+  "servo_before": {
+    "servo1": 1635,
+    "servo2": 1634,
+    "servo3": 1635,
+    "servo4": 1634
+  },
+  "statustexts_during": [
+    {
+      "severity": 0,
+      "text": "Potential Thrust Loss (3)"
+    },
+    {
+      "severity": 6,
+      "text": "SIM Hit ground at 12.23039 m/s"
+    },
+    {
+      "severity": 6,
+      "text": "Disarming motors"
+    },
+    {
+      "severity": 2,
+      "text": "PreArm: Motors Emergency Stopped"
+    }
+  ],
+  "success": true,
+  "takeoff_ack": {
+    "acks": [
+      {
+        "command": 22,
+        "result": 0
+      }
+    ],
+    "result": 0
+  }
+}

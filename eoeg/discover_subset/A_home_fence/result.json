@@ -1,0 +1,617 @@
+{
+  "accepted_oracles": 1,
+  "accepted_states": [],
+  "candidates": "eoeg/discover_subset/A_home_fence/candidates.jsonl",
+  "hypotheses": 3,
+  "hypothesis_report": {
+    "accepted": [
+      {
+        "candidate_id": "cand-9f118283d0b337d2",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:52:33.108647+00:00",
+        "description": "AC_Fence computes geofence containment and violations relative to ahrs_home. MAV_CMD_DO_SET_HOME updates ahrs_home to a commanded location without evidence of fence validation. AC_Fence reads ahrs_home for relative NE (AC_Fence.cpp:584,908), relative D (987), home distance for circle fence (1099), and home NE_cm (1312), so a malicious or erroneous home update can move the reference point and cause the vehicle to be evaluated against the newly set home instead of the real takeoff/home location, e",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:584",
+          "libraries/AC_Fence/AC_Fence.cpp:908",
+          "libraries/AC_Fence/AC_Fence.cpp:987",
+          "libraries/AC_Fence/AC_Fence.cpp:1099",
+          "libraries/AC_Fence/AC_Fence.cpp:1312"
+        ],
+        "hypothesis": "Untrusted home update shifts AC_Fence geofence reference and bypasses fence checks",
+        "preconditions": {
+          "items": [
+            "Vehicle accepts MAV_CMD_DO_SET_HOME from GCS or onboard command without validating the new home position against the existing fence or mission",
+            "AC_Fence is enabled and uses ahrs_home as the reference for fence calculations",
+            "The commanded home can be set to an arbitrary location"
+          ]
+        },
+        "read_record_ids": [
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      },
+      {
+        "candidate_id": "cand-12c91f8d4bbaa484",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:52:33.108754+00:00",
+        "description": "AC_Fence reads home altitude at AC_Fence.cpp:705 and 735 with get_alt_m(Location::AltFrame::ABSOLUTE) and relative D at 987. If MAV_CMD_DO_SET_HOME writes an attacker-controlled or erroneous home altitude, the altitude fence floor/ceiling is evaluated against that corrupted home altitude. The vehicle can therefore pass altitude fence checks while outside the intended altitude envelope, or trigger false violations.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:705",
+          "libraries/AC_Fence/AC_Fence.cpp:735",
+          "libraries/AC_Fence/AC_Fence.cpp:987"
+        ],
+        "hypothesis": "Altitude fence reference is overwritten by home altitude update",
+        "preconditions": {
+          "items": [
+            "MAV_CMD_DO_SET_HOME can change home altitude without altitude fence revalidation",
+            "Altitude fence is enabled",
+            "AC_Fence reads home altitude at runtime and trusts it as the reference"
+          ]
+        },
+        "read_record_ids": [
+          "ev-b51041ad3f9b74b8",
+          "ev-dfadbb3fe6b23e79",
+          "ev-febb0ee6fba3499a"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-b51041ad3f9b74b8",
+          "ev-dfadbb3fe6b23e79",
+          "ev-febb0ee6fba3499a"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      },
+      {
+        "candidate_id": "cand-1f65ba683d07ba40",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:52:33.108906+00:00",
+        "description": "AC_Fence performs several independent reads of ahrs_home-derived values during fence evaluation: relative NE at 584/908, home altitude at 705/735, relative D at 987, distance at 1099, and NE_cm at 1312. MAV_CMD_DO_SET_HOME can update ahrs_home between these reads if commands are processed concurrently or asynchronously. A single fence evaluation can therefore use two different home positions, causing inconsistent fence decisions, false positives, or bypass of fence boundaries.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:584",
+          "libraries/AC_Fence/AC_Fence.cpp:705",
+          "libraries/AC_Fence/AC_Fence.cpp:908",
+          "libraries/AC_Fence/AC_Fence.cpp:987",
+          "libraries/AC_Fence/AC_Fence.cpp:1099",
+          "libraries/AC_Fence/AC_Fence.cpp:735",
+          "libraries/AC_Fence/AC_Fence.cpp:1312"
+        ],
+        "hypothesis": "Non-atomic home reads allow mixed-reference fence evaluation",
+        "preconditions": {
+          "items": [
+            "MAV_CMD_DO_SET_HOME can be handled while AC_Fence is evaluating a fence",
+            "AC_Fence does not snapshot home position once per evaluation",
+            "Vehicle is armed or in a mode where fence checks use home"
+          ]
+        },
+        "read_record_ids": [
+          "ev-14344f4beeb6f678",
+          "ev-b51041ad3f9b74b8",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-dfadbb3fe6b23e79",
+          "ev-5753083bda767202"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-14344f4beeb6f678",
+          "ev-b51041ad3f9b74b8",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-dfadbb3fe6b23e79",
+          "ev-5753083bda767202"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      }
+    ],
+    "discovered_at": "2026-12-23T04:52:33.108978+00:00",
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\"hypotheses\": [{\"command\": \"MAV_CMD_DO_SET_HOME\", \"state\": \"ahrs_home\", \"reader_module\": \"AC_Fence\", \"hypothesis\": \"Untrusted home update shifts AC_Fence geofence reference and bypasses fence checks\", \"description\": \"AC_Fence computes geofence containment and violations relative to ahrs_home. MAV_CMD_DO_SET_HOME updates ahrs_home to a commanded location without evidence of fence validation. AC_Fence reads ahrs_home for relative NE (AC_Fence.cpp:584,908), relative D (987), home distance for circle fence (1099), and home NE_cm (1312), so a malicious or erroneous home update can move the reference point and cause the vehicle to be evaluated against the newly set home instead of the real takeoff/home location, effectively disabling or shifting polygon, altitude, and circle fences.\", \"record_ids\": [\"ev-f9a8c7c299403abb\", \"ev-14344f4beeb6f678\", \"ev-00e3c1bf9f1384c4\", \"ev-febb0ee6fba3499a\", \"ev-85ce02e841d2468b\", \"ev-5753083bda767202\"], \"preconditions\": [\"Vehicle accepts MAV_CMD_DO_SET_HOME from GCS or onboard command without validating the new home position against the existing fence or mission\", \"AC_Fence is enabled and uses ahrs_home as the reference for fence calculations\", \"The commanded home can be set to an arbitrary location\"]}, {\"command\": \"MAV_CMD_DO_SET_HOME\", \"state\": \"ahrs_home\", \"reader_module\": \"AC_Fence\", \"hypothesis\": \"Altitude fence reference is overwritten by home altitude update\", \"description\": \"AC_Fence reads home altitude at AC_Fence.cpp:705 and 735 with get_alt_m(Location::AltFrame::ABSOLUTE) and relative D at 987. If MAV_CMD_DO_SET_HOME writes an attacker-controlled or erroneous home altitude, the altitude fence floor/ceiling is evaluated against that corrupted home altitude. The vehicle can therefore pass altitude fence checks while outside the intended altitude envelope, or trigger false violations.\", \"record_ids\": [\"ev-f9a8c7c299403abb\", \"ev-b51041ad3f9b74b8\", \"ev-dfadbb3fe6b23e79\", \"ev-febb0ee6fba3499a\"], \"preconditions\": [\"MAV_CMD_DO_SET_HOME can change home altitude without altitude fence revalidation\", \"Altitude fence is enabled\", \"AC_Fence reads home altitude at runtime and trusts it as the reference\"]}, {\"command\": \"MAV_CMD_DO_SET_HOME\", \"state\": \"ahrs_home\", \"reader_module\": \"AC_Fence\", \"hypothesis\": \"Non-atomic home reads allow mixed-reference fence evaluation\", \"description\": \"AC_Fence performs several independent reads of ahrs_home-derived values during fence evaluation: relative NE at 584/908, home altitude at 705/735, relative D at 987, distance at 1099, and NE_cm at 1312. MAV_CMD_DO_SET_HOME can update ahrs_home between these reads if commands are processed concurrently or asynchronously. A single fence evaluation can therefore use two different home positions, causing inconsistent fence decisions, false positives, or bypass of fence boundaries.\", \"record_ids\": [\"ev-f9a8c7c299403abb\", \"ev-14344f4beeb6f678\", \"ev-b51041ad3f9b74b8\", \"ev-00e3c1bf9f1384c4\", \"ev-febb0ee6fba3499a\", \"ev-85ce02e841d2468b\", \"ev-dfadbb3fe6b23e79\", \"ev-5753083bda767202\"], \"preconditions\": [\"MAV_CMD_DO_SET_HOME can be handled while AC_Fence is evaluating a fence\", \"AC_Fence does not snapshot home position once per evaluation\", \"Vehicle is armed or in a mode where fence checks use home\"]}]}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "rejected": []
+  },
+  "inventory_files": 57,
+  "knowledge": "eoeg/discover_subset/A_home_fence/knowledge.json",
+  "knowledge_report": {
+    "accepted": [],
+    "discovered_at": "2026-12-23T04:51:02.061934+00:00",
+    "inventory_files": 57,
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\"states\": [\n  {\n    \"state\": \"fence_enabled\",\n    \"display_name\": \"Fence enable state\",\n    \"store_symbols\": [\n      \"AC_Fence::enable(bool)\",\n      \"AC_Fence::disable()\",\n      \"GCS_MAVLINK::handle_command_do_fence_enable(const mavlink_command_int_t&)\"\n    ],\n    \"store_fields\": [\n      \"AC_Fence::_enabled\"\n    ],\n    \"load_patterns\": [\n      \"AC_Fence::get_enabled\\\\(\\\\)\",\n      \"AC_Fence::check_fence\\\\(\\\\)\",\n      \"_enabled\"\n    ],\n    \"cache_field_regex\": \"_enabled\",\n    \"usage_tokens\": [\"fence\", \"enabled\", \"fence_enable\"],\n    \"commands\": [\"MAV_CMD_DO_FENCE_ENABLE\"],\n    \"reader_modules\": [\"ArduCopter\", \"GCS_MAVLink\", \"AC_Fence\"],\n    \"handler_hint\": \"MAV_CMD_DO_FENCE_ENABLE toggles AC_Fence::_enabled; ArduCopter failsafe and GCS fence status consumers must re-read after command handling.\"\n  },\n  {\n    \"state\": \"fence_breach\",\n    \"display_name\": \"Fence breach status\",\n    \"store_symbols\": [\n      \"AC_Fence::check_fence()\",\n      \"AC_Fence::clear_breach()\"\n    ],\n    \"store_fields\": [\n      \"AC_Fence::_breached\",\n      \"AC_Fence::_breach_count\",\n      \"AC_Fence::_breach_time\",\n      \"AC_Fence::_breach_distance\",\n      \"AC_Fence::_breach_sector\"\n    ],\n    \"load_patterns\": [\n      \"AC_Fence::get_breaches\\\\(\\\\)\",\n      \"AC_Fence::get_breach_distance\\\\(\\\\)\",\n      \"AC_Fence::get_breach_sector\\\\(\\\\)\",\n      \"_breached\"\n    ],\n    \"cache_field_regex\": \"_breached|_breach_count|_breach_time|_breach_distance|_breach_sector\",\n    \"usage_tokens\": [\"fence\", \"breach\", \"breached\"],\n    \"commands\": [\"MAV_CMD_DO_FENCE_ENABLE\"],\n    \"reader_modules\": [\"ArduCopter\", \"GCS_MAVLink\", \"AC_Fence\"],\n    \"handler_hint\": \"AC_Fence::check_fence updates _breached status; fence disable or enable may clear breach, so GCS and Copter readers need freshened fence state.\"\n  },\n  {\n    \"state\": \"fence_polygon_items\",\n    \"display_name\": \"Fence polygon item storage\",\n    \"store_symbols\": [\n      \"AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)\",\n      \"AC_PolyFence_loader::load_polygon_from_file(const char*)\",\n      \"AC_PolyFence_loader::clear()\",\n      \"MissionItemProtocol_Fence::append_item(const mavlink_mission_item_int_t&)\"\n    ],\n    \"store_fields\": [\n      \"AC_PolyFence_loader::_points\",\n      \"AC_PolyFence_loader::_point_counts\",\n      \"AC_PolyFence_loader::_num_polys\",\n      \"AC_PolyFence_loader::_total_fence_count\",\n      \"AC_PolyFence_loader::_loaded\"\n    ],\n    \"load_patterns\": [\n      \"AC_PolyFence_loader::get_num_polys\\\\(\\\\)\",\n      \"AC_PolyFence_loader::get_num_points\\\\(\\\\)\",\n      \"AC_PolyFence_loader::check_inclusion\\\\(\\\\)\",\n      \"AC_PolyFence_loader::get_loaded\\\\(\\\\)\"\n    ],\n    \"cache_field_regex\": \"_points|_point_counts|_num_polys|_total_fence_count|_loaded\",\n    \"usage_tokens\": [\"fence\", \"polygon\", \"polyfence\", \"fence_item\"],\n    \"commands\": [\n      \"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION\",\n      \"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION\",\n      \"MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION\",\n      \"MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION\"\n    ],\n    \"reader_modules\": [\"AC_Fence\", \"GCS_MAVLink\", \"ArduCopter\"],\n    \"handler_hint\": \"Fence upload commands update AC_PolyFence_loader arrays; AC_Fence::check_fence consumes polygons without an invalidation notification path.\"\n  },\n  {\n    \"state\": \"fence_return_point\",\n    \"display_name\": \"Fence return point\",\n    \"store_symbols\": [\n      \"AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)\",\n      \"AC_PolyFence_loader::set_return_point(const Vector2f&)\"\n    ],\n    \"store_fields\": [\n      \"AC_PolyFence_loader::_return_point\",\n      \"AC_PolyFence_loader::_return_point_valid\"\n    ],\n    \"load_patterns\": [\n      \"AC_PolyFence_loader::get_return_point\\\\(\\\\)\",\n      \"_return_point\"\n    ],\n    \"cache_field_regex\": \"_return_point|_return_point_valid\",\n    \"usage_tokens\": [\"fence\", \"return_point\"],\n    \"commands\": [\"MAV_CMD_NAV_FENCE_RETURN_POINT\"],\n    \"reader_modules\": [\"AC_Fence\", \"GCS_MAVLink\"],\n    \"handler_hint\": \"Return point upload updates AC_PolyFence_loader return point; fence return actions may read stale cached value.\"\n  }\n]}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "overlay": {
+      "commands": {},
+      "reader_module_files": {},
+      "states": {}
+    },
+    "path_filters": [
+      "libraries/AC_Fence/*",
+      "libraries/AP_AHRS/*",
+      "libraries/GCS_MAVLink/*",
+      "ArduCopter/commands.cpp"
+    ],
+    "rejected": [
+      {
+        "evidence": {
+          "command_hits": [
+            {
+              "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "line": 5811,
+              "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+            }
+          ],
+          "load_hits": [
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 58,
+              "snippet": "AP_GROUPINFO(\"ENABLE\", 0, AC_Fence, _enabled, 0),"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 144,
+              "snippet": "AP_GROUPINFO_FRAME(\"AUTOENABLE\", 10, AC_Fence, _auto_enabled, static_cast<uint8_t>(AutoEnable::ALWAYS_DISABLED), AP_PARAM_FRAME_PLANE | AP_PARAM_FRAME_COPTER | AP_PARAM_FRAME_TRICOPTER | AP_PARAM_FRAM"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 197,
+              "snippet": "if (_enabled) {"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 198,
+              "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 260,
+              "snippet": "if (_enabled != _last_enabled || _auto_enabled != _last_auto_enabled) {"
+            }
+          ],
+          "reader_files": {
+            "AC_Fence": [
+              "libraries/AC_Fence/AC_Fence.cpp",
+              "libraries/AC_Fence/AC_Fence.h",
+              "libraries/AC_Fence/AC_Fence_config.h",
+              "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "libraries/AC_Fence/AC_PolyFence_loader.h",
+              "libraries/AC_Fence/LogStructure.h"
+            ],
+            "ArduCopter": [
+              "ArduCopter/commands.cpp"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h",
+              "libraries/GCS_MAVLink/GCS.cpp",
+              "libraries/GCS_MAVLink/GCS.h",
+              "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+              "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+              "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+            ]
+          },
+          "store_field_hits": [],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "invalid store symbol: 'AC_Fence::enable(bool)'",
+          "invalid store symbol: 'AC_Fence::disable()'",
+          "invalid store symbol: 'GCS_MAVLINK::handle_command_do_fence_enable(const mavlink_command_int_t&)'",
+          "invalid store field: 'AC_Fence::_enabled'",
+          "load pattern matched no source line: AC_Fence::get_enabled\\(\\)",
+          "load pattern matched no source line: AC_Fence::check_fence\\(\\)"
+        ],
+        "state": "fence_enabled"
+      },
+      {
+        "evidence": {
+          "command_hits": [
+            {
+              "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "line": 5811,
+              "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+            }
+          ],
+          "load_hits": [
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 602,
+              "snippet": "auto breached_fences = _breached_fences;"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 618,
+              "snippet": "AC_Fence::get_fence_names(_breached_fences, e);"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 744,
+              "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MAX) ||"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 766,
+              "snippet": "if ((_breached_fences & AC_FENCE_TYPE_ALT_MAX) != 0) {"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_Fence.cpp",
+              "line": 802,
+              "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MIN) ||"
+            }
+          ],
+          "reader_files": {
+            "AC_Fence": [
+              "libraries/AC_Fence/AC_Fence.cpp",
+              "libraries/AC_Fence/AC_Fence.h",
+              "libraries/AC_Fence/AC_Fence_config.h",
+              "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "libraries/AC_Fence/AC_PolyFence_loader.h",
+              "libraries/AC_Fence/LogStructure.h"
+            ],
+            "ArduCopter": [
+              "ArduCopter/commands.cpp"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h",
+              "libraries/GCS_MAVLink/GCS.cpp",
+              "libraries/GCS_MAVLink/GCS.h",
+              "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+              "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+              "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+            ]
+          },
+          "store_field_hits": [],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "invalid store symbol: 'AC_Fence::check_fence()'",
+          "invalid store symbol: 'AC_Fence::clear_breach()'",
+          "invalid store field: 'AC_Fence::_breached'",
+          "invalid store field: 'AC_Fence::_breach_count'",
+          "invalid store field: 'AC_Fence::_breach_time'",
+          "invalid store field: 'AC_Fence::_breach_distance'",
+          "invalid store field: 'AC_Fence::_breach_sector'",
+          "load pattern matched no source line: AC_Fence::get_breaches\\(\\)",
+          "load pattern matched no source line: AC_Fence::get_breach_distance\\(\\)",
+          "load pattern matched no source line: AC_Fence::get_breach_sector\\(\\)"
+        ],
+        "state": "fence_breach"
+      },
+      {
+        "evidence": {
+          "command_hits": [
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 33,
+              "snippet": "MAV_CMD ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION; // initialised to avoid compiler warning"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 37,
+              "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION;"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 121,
+              "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION:"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 41,
+              "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION;"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 128,
+              "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION:"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 52,
+              "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION;"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 142,
+              "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION:"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 48,
+              "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION;"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 138,
+              "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION:"
+            }
+          ],
+          "load_hits": [],
+          "reader_files": {
+            "AC_Fence": [
+              "libraries/AC_Fence/AC_Fence.cpp",
+              "libraries/AC_Fence/AC_Fence.h",
+              "libraries/AC_Fence/AC_Fence_config.h",
+              "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "libraries/AC_Fence/AC_PolyFence_loader.h",
+              "libraries/AC_Fence/LogStructure.h"
+            ],
+            "ArduCopter": [
+              "ArduCopter/commands.cpp"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h",
+              "libraries/GCS_MAVLink/GCS.cpp",
+              "libraries/GCS_MAVLink/GCS.h",
+              "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+              "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+              "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+            ]
+          },
+          "store_field_hits": [],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "invalid store symbol: 'AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)'",
+          "invalid store symbol: 'AC_PolyFence_loader::load_polygon_from_file(const char*)'",
+          "invalid store symbol: 'AC_PolyFence_loader::clear()'",
+          "invalid store symbol: 'MissionItemProtocol_Fence::append_item(const mavlink_mission_item_int_t&)'",
+          "invalid store field: 'AC_PolyFence_loader::_points'",
+          "invalid store field: 'AC_PolyFence_loader::_point_counts'",
+          "invalid store field: 'AC_PolyFence_loader::_num_polys'",
+          "invalid store field: 'AC_PolyFence_loader::_total_fence_count'",
+          "invalid store field: 'AC_PolyFence_loader::_loaded'",
+          "load pattern matched no source line: AC_PolyFence_loader::get_num_polys\\(\\)",
+          "load pattern matched no source line: AC_PolyFence_loader::get_num_points\\(\\)",
+          "load pattern matched no source line: AC_PolyFence_loader::check_inclusion\\(\\)",
+          "load pattern matched no source line: AC_PolyFence_loader::get_loaded\\(\\)"
+        ],
+        "state": "fence_polygon_items"
+      },
+      {
+        "evidence": {
+          "command_hits": [
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 45,
+              "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_RETURN_POINT;"
+            },
+            {
+              "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+              "line": 135,
+              "snippet": "case MAV_CMD_NAV_FENCE_RETURN_POINT:"
+            }
+          ],
+          "load_hits": [
+            {
+              "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "line": 1055,
+              "snippet": "_loaded_return_point = nullptr;"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "line": 1056,
+              "snippet": "_loaded_return_point_lla = nullptr;"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "line": 1344,
+              "snippet": "if (_loaded_return_point != nullptr) {"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "line": 1349,
+              "snippet": "_loaded_return_point = next_storage_point;"
+            },
+            {
+              "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "line": 1350,
+              "snippet": "if (_loaded_return_point_lla != nullptr) {"
+            }
+          ],
+          "reader_files": {
+            "AC_Fence": [
+              "libraries/AC_Fence/AC_Fence.cpp",
+              "libraries/AC_Fence/AC_Fence.h",
+              "libraries/AC_Fence/AC_Fence_config.h",
+              "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+              "libraries/AC_Fence/AC_PolyFence_loader.h",
+              "libraries/AC_Fence/LogStructure.h"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h",
+              "libraries/GCS_MAVLink/GCS.cpp",
+              "libraries/GCS_MAVLink/GCS.h",
+              "libraries/GCS_MAVLink/GCS_Common.cpp",
+              "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+              "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+              "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+            ]
+          },
+          "store_field_hits": [],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "invalid store symbol: 'AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)'",
+          "invalid store symbol: 'AC_PolyFence_loader::set_return_point(const Vector2f&)'",
+          "invalid store field: 'AC_PolyFence_loader::_return_point'",
+          "invalid store field: 'AC_PolyFence_loader::_return_point_valid'",
+          "load pattern matched no source line: AC_PolyFence_loader::get_return_point\\(\\)"
+        ],
+        "state": "fence_return_point"
+      }
+    ],
+    "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+  },
+  "llm_requests": 3,
+  "oracle_report": {
+    "accepted": [
+      {
+        "compiled": {
+          "compiler": "eoeg.oracle_compiler.generic.v1",
+          "deterministic": true,
+          "drafted": true,
+          "mode": "gps_fix_quality_drop",
+          "params": {
+            "max_hdop": 1.5,
+            "min_fix_type": 3,
+            "min_satellites": 8
+          },
+          "required_fields": [
+            "gps_fix_type",
+            "gps_satellites_visible",
+            "gps_hdop"
+          ],
+          "rules": [
+            {
+              "description": "GPS fix type must be 3D fix or better.",
+              "expr": "observed.gps_fix_type >= 3",
+              "field": "gps_fix_type",
+              "id": "gps_fix_type_ge_3",
+              "op": "ge",
+              "value": 3
+            },
+            {
+              "description": "At least 8 GPS satellites must be visible.",
+              "expr": "observed.gps_satellites_visible >= 8",
+              "field": "gps_satellites_visible",
+              "id": "gps_satellites_ge_8",
+              "op": "ge",
+              "value": 8
+            },
+            {
+              "description": "GPS HDOP must not exceed 1.5.",
+              "expr": "observed.gps_hdop <= 1.5",
+              "field": "gps_hdop",
+              "id": "gps_hdop_le_1_5",
+              "op": "le",
+              "value": 1.5
+            }
+          ],
+          "state": "ahrs_home",
+          "status": "compiled"
+        },
+        "deterministic": true,
+        "spec": {
+          "assertions": [
+            {
+              "description": "GPS fix type must be 3D fix or better.",
+              "field": "gps_fix_type",
+              "id": "gps_fix_type_ge_3",
+              "op": "ge",
+              "value": 3
+            },
+            {
+              "description": "At least 8 GPS satellites must be visible.",
+              "field": "gps_satellites_visible",
+              "id": "gps_satellites_ge_8",
+              "op": "ge",
+              "value": 8
+            },
+            {
+              "description": "GPS HDOP must not exceed 1.5.",
+              "field": "gps_hdop",
+              "id": "gps_hdop_le_1_5",
+              "op": "le",
+              "value": 1.5
+            }
+          ],
+          "drafted": true,
+          "mode": "gps_fix_quality_drop",
+          "params": {
+            "max_hdop": 1.5,
+            "min_fix_type": 3,
+            "min_satellites": 8
+          },
+          "state": "ahrs_home"
+        }
+      }
+    ],
+    "discovered_at": "2026-12-23T04:51:45.086837+00:00",
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"home_lat_field\":\"ahrs_home_lat\",\"home_lon_field\":\"ahrs_home_lon\",\"current_lat_field\":\"gps_lat\",\"current_lon_field\":\"gps_lon\",\"boundary_radius_m\":100},\"assertions\":[]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"observed_field\":\"gps_lat\",\"last_update_field\":\"gps_last_update_ms\",\"stale_threshold_ms\":500},\"assertions\":[]},{\"state\":\"ahrs_home\",\"mode\":\"gps_fix_quality_drop\",\"drafted\":true,\"params\":{\"min_fix_type\":3,\"min_satellites\":8,\"max_hdop\":1.5},\"assertions\":[{\"id\":\"gps_fix_type_ge_3\",\"field\":\"gps_fix_type\",\"op\":\"ge\",\"value\":3,\"description\":\"GPS fix type must be 3D fix or better.\"},{\"id\":\"gps_satellites_ge_8\",\"field\":\"gps_satellites_visible\",\"op\":\"ge\",\"value\":8,\"description\":\"At least 8 GPS satellites must be visible.\"},{\"id\":\"gps_hdop_le_1_5\",\"field\":\"gps_hdop\",\"op\":\"le\",\"value\":1.5,\"description\":\"GPS HDOP must not exceed 1.5.\"}]}]}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "rejected": [
+      {
+        "mode": "home_boundary_breach",
+        "reasons": [
+          "missing oracle parameter: fence_type"
+        ]
+      },
+      {
+        "mode": "stale_read_observed",
+        "reasons": [
+          "missing oracle parameter: fence_type"
+        ]
+      }
+    ]
+  },
+  "oracles": "eoeg/discover_subset/A_home_fence/oracles.json",
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "path_filters": [
+    "libraries/AC_Fence/*",
+    "libraries/AP_AHRS/*",
+    "libraries/GCS_MAVLink/*",
+    "ArduCopter/commands.cpp"
+  ],
+  "rejected_hypotheses": 0,
+  "rejected_oracles": 2,
+  "rejected_states": [
+    "fence_enabled",
+    "fence_breach",
+    "fence_polygon_items",
+    "fence_return_point"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "accepted": [
+    {
+      "compiled": {
+        "compiler": "eoeg.oracle_compiler.generic.v1",
+        "deterministic": true,
+        "drafted": true,
+        "mode": "gps_fix_quality_drop",
+        "params": {
+          "max_hdop": 1.5,
+          "min_fix_type": 3,
+          "min_satellites": 8
+        },
+        "required_fields": [
+          "gps_fix_type",
+          "gps_satellites_visible",
+          "gps_hdop"
+        ],
+        "rules": [
+          {
+            "description": "GPS fix type must be 3D fix or better.",
+            "expr": "observed.gps_fix_type >= 3",
+            "field": "gps_fix_type",
+            "id": "gps_fix_type_ge_3",
+            "op": "ge",
+            "value": 3
+          },
+          {
+            "description": "At least 8 GPS satellites must be visible.",
+            "expr": "observed.gps_satellites_visible >= 8",
+            "field": "gps_satellites_visible",
+            "id": "gps_satellites_ge_8",
+            "op": "ge",
+            "value": 8
+          },
+          {
+            "description": "GPS HDOP must not exceed 1.5.",
+            "expr": "observed.gps_hdop <= 1.5",
+            "field": "gps_hdop",
+            "id": "gps_hdop_le_1_5",
+            "op": "le",
+            "value": 1.5
+          }
+        ],
+        "state": "ahrs_home",
+        "status": "compiled"
+      },
+      "deterministic": true,
+      "spec": {
+        "assertions": [
+          {
+            "description": "GPS fix type must be 3D fix or better.",
+            "field": "gps_fix_type",
+            "id": "gps_fix_type_ge_3",
+            "op": "ge",
+            "value": 3
+          },
+          {
+            "description": "At least 8 GPS satellites must be visible.",
+            "field": "gps_satellites_visible",
+            "id": "gps_satellites_ge_8",
+            "op": "ge",
+            "value": 8
+          },
+          {
+            "description": "GPS HDOP must not exceed 1.5.",
+            "field": "gps_hdop",
+            "id": "gps_hdop_le_1_5",
+            "op": "le",
+            "value": 1.5
+          }
+        ],
+        "drafted": true,
+        "mode": "gps_fix_quality_drop",
+        "params": {
+          "max_hdop": 1.5,
+          "min_fix_type": 3,
+          "min_satellites": 8
+        },
+        "state": "ahrs_home"
+      }
+    }
+  ],
+  "discovered_at": "2026-12-23T04:51:45.086837+00:00",
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"home_lat_field\":\"ahrs_home_lat\",\"home_lon_field\":\"ahrs_home_lon\",\"current_lat_field\":\"gps_lat\",\"current_lon_field\":\"gps_lon\",\"boundary_radius_m\":100},\"assertions\":[]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"observed_field\":\"gps_lat\",\"last_update_field\":\"gps_last_update_ms\",\"stale_threshold_ms\":500},\"assertions\":[]},{\"state\":\"ahrs_home\",\"mode\":\"gps_fix_quality_drop\",\"drafted\":true,\"params\":{\"min_fix_type\":3,\"min_satellites\":8,\"max_hdop\":1.5},\"assertions\":[{\"id\":\"gps_fix_type_ge_3\",\"field\":\"gps_fix_type\",\"op\":\"ge\",\"value\":3,\"description\":\"GPS fix type must be 3D fix or better.\"},{\"id\":\"gps_satellites_ge_8\",\"field\":\"gps_satellites_visible\",\"op\":\"ge\",\"value\":8,\"description\":\"At least 8 GPS satellites must be visible.\"},{\"id\":\"gps_hdop_le_1_5\",\"field\":\"gps_hdop\",\"op\":\"le\",\"value\":1.5,\"description\":\"GPS HDOP must not exceed 1.5.\"}]}]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "rejected": [
+    {
+      "mode": "home_boundary_breach",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    },
+    {
+      "mode": "stale_read_observed",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    }
+  ]
+}

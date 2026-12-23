@@ -13,12 +13,12 @@ from eoeg.cli import build_parser, main
 from eoeg.pipeline import cmd_run_pipeline
 
 
-def test_cli_exposes_seven_subcommands():
+def test_cli_exposes_eight_subcommands():
     parser = build_parser()
     actions = [a for a in parser._actions if getattr(a, "choices", None)]
     names = set(actions[0].choices)
     assert names == {
-        "codeql-build", "codeql-extract", "build-scg", "audit",
+        "codeql-build", "codeql-extract", "build-scg", "audit", "discover",
         "verify", "report", "run-pipeline",
     }
 

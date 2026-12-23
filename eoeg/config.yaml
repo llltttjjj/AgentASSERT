@@ -1,5 +1,12 @@
 # EOEG-Agent default configuration.
-# No credentials are stored here; API keys are read from the named env vars.
+# No credentials are stored here. API keys are resolved in this order:
+#   1. environment variable named by models.<name>.api_key_env
+#      (EOEG_STRONG_API_KEY / EOEG_CHEAP_API_KEY)
+#   2. models.<name>.api_key in this file (optional)
+#   3. workspace config.yaml (../config.yaml or repo root): strong tier reads
+#      llm.reasoning_model.api_key, cheap tier reads llm.tool_model.api_key
+# Use --llm-config PATH or EOEG_LLM_CONFIG=PATH to point at another file;
+# set EOEG_DISABLE_EXTERNAL_LLM=1 to force the offline FakeLLM.
 
 project: EOEG-Agent
 framework: ardupilot
@@ -14,6 +21,8 @@ models:
     model: "deepseek-v4-pro"
     api_key_env: "EOEG_STRONG_API_KEY"
     temperature: 0.0
+    timeout_s: 180
+    max_retries: 2
   refiner:
     tier: strong
     provider: openai_compatible
@@ -21,6 +30,8 @@ models:
     model: "deepseek-v4-pro"
     api_key_env: "EOEG_STRONG_API_KEY"
     temperature: 0.0
+    timeout_s: 180
+    max_retries: 2
   evidence_classifier:
     tier: cheap
     provider: openai_compatible
@@ -28,6 +39,8 @@ models:
     model: "deepseek-flash"
     api_key_env: "EOEG_CHEAP_API_KEY"
     temperature: 0.0
+    timeout_s: 60
+    max_retries: 2
   verifier_explainer:
     tier: cheap
     provider: openai_compatible
@@ -35,13 +48,21 @@ models:
     model: "deepseek-flash"
     api_key_env: "EOEG_CHEAP_API_KEY"
     temperature: 0.0
+    timeout_s: 60
+    max_retries: 2
+
+llm:
+  # Hard cap on OpenAI-compatible HTTP requests per process (0 = unlimited).
+  # A discover run issues up to 3 calls (knowledge, oracle, hypotheses) plus
+  # retries, so 15 keeps a few subset runs within budget.
+  max_requests: 0
 
 evidence:
   window: 8
   max_iterations: 6
   notification_patterns:
     - "invalidate"
-    - "notify"
+    - "(?<![A-Za-z0-9_])notify"
     - "home_changed"
     - "on_home_change"
     - "fence.*(update|recheck|notify|invalidate)"
@@ -51,6 +72,23 @@ oracle:
   supported_modes:
     - "home_boundary_breach"
     - "stale_read_observed"
+    - "motor_estop_while_armed"
+    - "fence_manual_recovery_reset"
+    - "fence_disable_while_armed"
+
+discover:
+  # LLM-assisted discovery is opt-in; every accepted item is re-validated
+  # against source (file:line) or EvidenceStore record_ids before use.
+  enabled: false
+  max_files: 4000
+  # Optional glob subset of the repository for the knowledge-discovery prompt
+  # (empty = all files up to max_files).  Restricting the inventory cuts LLM
+  # prompt tokens, e.g. ["libraries/AC_Fence/*", "libraries/AP_AHRS/*"].
+  path_filters: []
+  max_candidates: 12
+  max_pairs: 8
+  max_hypotheses: 12
+  use_drafted_oracles: false
 
 sitl:
   # mock runs the generated script in --mock mode (no simulator needed).
@@ -87,6 +125,9 @@ paths:
   verdicts: "eoeg/verdicts.jsonl"
   report: "eoeg/report.md"
   work_dir: "eoeg/run"
+  knowledge_overlay: "eoeg/discover/knowledge.json"
+  oracle_drafts: "eoeg/discover/oracles.json"
+  candidates: "eoeg/discover/candidates.jsonl"
 
 pipeline:
   use_codeql: false

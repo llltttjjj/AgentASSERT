@@ -1,0 +1,770 @@
+{
+  "accepted_oracles": 1,
+  "accepted_states": [],
+  "candidates": "eoeg/discover_subset/B_arming_motor/candidates.jsonl",
+  "hypotheses": 4,
+  "hypothesis_report": {
+    "accepted": [
+      {
+        "candidate_id": "cand-729a9fb17db34cad",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:57:18.915419+00:00",
+        "description": "AC_Fence reads home-relative position and distance via get_relative_position_NE_home/get_distance. If MAV_CMD_DO_SET_HOME can set an arbitrary home location, especially while armed, the origin for fence containment checks changes. An attacker/operator can set home near the vehicle to make an out-of-fence position appear inside the fence, or far away to cause erroneous breach behavior.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:584",
+          "libraries/AC_Fence/AC_Fence.cpp:908",
+          "libraries/AC_Fence/AC_Fence.cpp:1099",
+          "libraries/AC_Fence/AC_Fence.cpp:1312"
+        ],
+        "hypothesis": "Unvalidated MAV_CMD_DO_SET_HOME updates shift the AHRS home origin used by AC_Fence, allowing the same physical vehicle position to be evaluated as inside or outside the fence depending on the new home.",
+        "preconditions": {
+          "value": "MAV_CMD_DO_SET_HOME is accepted without validating the new home location against fence geometry; AC_Fence uses home as geofence origin; vehicle is armed or fence enforcement is active."
+        },
+        "read_record_ids": [
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      },
+      {
+        "candidate_id": "cand-4583af4914595a50",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:57:18.915525+00:00",
+        "description": "AC_Fence obtains the home altitude with get_alt_m(Location::AltFrame::ABSOLUTE, home_alt) and reads home-relative D. If the home altitude can be set arbitrarily, the effective altitude fence reference changes. A lower or higher home altitude changes whether the vehicle appears above or below altitude limits.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:705",
+          "libraries/AC_Fence/AC_Fence.cpp:735",
+          "libraries/AC_Fence/AC_Fence.cpp:987"
+        ],
+        "hypothesis": "Changing home altitude via MAV_CMD_DO_SET_HOME alters the absolute altitude reference for AC_Fence altitude checks, enabling floor/ceiling fence bypass.",
+        "preconditions": {
+          "value": "MAV_CMD_DO_SET_HOME allows setting an arbitrary altitude; AC_Fence altitude checks compare against absolute altitude derived from AHRS home; no consistency check with original fence altitude."
+        },
+        "read_record_ids": [
+          "ev-b51041ad3f9b74b8",
+          "ev-dfadbb3fe6b23e79",
+          "ev-febb0ee6fba3499a"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-b51041ad3f9b74b8",
+          "ev-dfadbb3fe6b23e79",
+          "ev-febb0ee6fba3499a"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      },
+      {
+        "candidate_id": "cand-d1f419139ed9faec",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:57:18.915643+00:00",
+        "description": "AC_Fence performs multiple reads of AHRS home during fence evaluation, such as relative NE position, D home, home distance, and home origin vector. If MAV_CMD_DO_SET_HOME updates the home concurrently, different reads may use different home states, causing inconsistent geometry and potentially allowing a fence violation to pass or generating erroneous failsafe actions.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:584",
+          "libraries/AC_Fence/AC_Fence.cpp:908",
+          "libraries/AC_Fence/AC_Fence.cpp:987",
+          "libraries/AC_Fence/AC_Fence.cpp:1099",
+          "libraries/AC_Fence/AC_Fence.cpp:1312"
+        ],
+        "hypothesis": "TOCTOU/non-atomic home update between MAV_CMD_DO_SET_HOME and AC_Fence reads can produce inconsistent home-relative measurements and transient fence false negatives.",
+        "preconditions": {
+          "value": "MAV_CMD_DO_SET_HOME can be processed concurrently with AC_Fence checks; AC_Fence has no snapshot or lock of AHRS home state."
+        },
+        "read_record_ids": [
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-14344f4beeb6f678",
+          "ev-00e3c1bf9f1384c4",
+          "ev-febb0ee6fba3499a",
+          "ev-85ce02e841d2468b",
+          "ev-5753083bda767202"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb"
+        ]
+      },
+      {
+        "candidate_id": "cand-717836396e12b829",
+        "command": "MAV_CMD_DO_SET_HOME",
+        "created_at": "2026-12-23T04:57:18.915738+00:00",
+        "description": "AC_Fence uses get_home().get_distance(loc) > _circle_radius_m to detect circle fence breach. If MAV_CMD_DO_SET_HOME is used to set home to the vehicle location, the computed distance becomes zero or very small, so the circle fence condition fails to trigger even if the vehicle is outside the original circular boundary.",
+        "file_line_refs": [
+          "libraries/GCS_MAVLink/GCS_Common.cpp:5883",
+          "libraries/AC_Fence/AC_Fence.cpp:1099",
+          "libraries/AC_Fence/AC_Fence.cpp:1099"
+        ],
+        "hypothesis": "Circle fence distance check can be bypassed by setting home to the vehicle's current position or a point near it.",
+        "preconditions": {
+          "value": "Circle fence enabled; MAV_CMD_DO_SET_HOME accepted while vehicle is outside the original circle fence; no validation that new home is the original fence center or within constraints."
+        },
+        "read_record_ids": [
+          "ev-85ce02e841d2468b"
+        ],
+        "reader_module": "AC_Fence",
+        "record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-85ce02e841d2468b",
+          "ev-12aaa70ca99ff17d"
+        ],
+        "source": "llm_discovery",
+        "state": "ahrs_home",
+        "write_record_ids": [
+          "ev-f9a8c7c299403abb",
+          "ev-12aaa70ca99ff17d"
+        ]
+      }
+    ],
+    "discovered_at": "2026-12-23T04:57:18.915811+00:00",
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\"hypotheses\":[{\"command\":\"MAV_CMD_DO_SET_HOME\",\"state\":\"ahrs_home\",\"reader_module\":\"AC_Fence\",\"hypothesis\":\"Unvalidated MAV_CMD_DO_SET_HOME updates shift the AHRS home origin used by AC_Fence, allowing the same physical vehicle position to be evaluated as inside or outside the fence depending on the new home.\",\"description\":\"AC_Fence reads home-relative position and distance via get_relative_position_NE_home/get_distance. If MAV_CMD_DO_SET_HOME can set an arbitrary home location, especially while armed, the origin for fence containment checks changes. An attacker/operator can set home near the vehicle to make an out-of-fence position appear inside the fence, or far away to cause erroneous breach behavior.\",\"record_ids\":[\"ev-f9a8c7c299403abb\",\"ev-14344f4beeb6f678\",\"ev-00e3c1bf9f1384c4\",\"ev-85ce02e841d2468b\",\"ev-5753083bda767202\"],\"preconditions\":\"MAV_CMD_DO_SET_HOME is accepted without validating the new home location against fence geometry; AC_Fence uses home as geofence origin; vehicle is armed or fence enforcement is active.\"},{\"command\":\"MAV_CMD_DO_SET_HOME\",\"state\":\"ahrs_home\",\"reader_module\":\"AC_Fence\",\"hypothesis\":\"Changing home altitude via MAV_CMD_DO_SET_HOME alters the absolute altitude reference for AC_Fence altitude checks, enabling floor/ceiling fence bypass.\",\"description\":\"AC_Fence obtains the home altitude with get_alt_m(Location::AltFrame::ABSOLUTE, home_alt) and reads home-relative D. If the home altitude can be set arbitrarily, the effective altitude fence reference changes. A lower or higher home altitude changes whether the vehicle appears above or below altitude limits.\",\"record_ids\":[\"ev-f9a8c7c299403abb\",\"ev-b51041ad3f9b74b8\",\"ev-dfadbb3fe6b23e79\",\"ev-febb0ee6fba3499a\"],\"preconditions\":\"MAV_CMD_DO_SET_HOME allows setting an arbitrary altitude; AC_Fence altitude checks compare against absolute altitude derived from AHRS home; no consistency check with original fence altitude.\"},{\"command\":\"MAV_CMD_DO_SET_HOME\",\"state\":\"ahrs_home\",\"reader_module\":\"AC_Fence\",\"hypothesis\":\"TOCTOU/non-atomic home update between MAV_CMD_DO_SET_HOME and AC_Fence reads can produce inconsistent home-relative measurements and transient fence false negatives.\",\"description\":\"AC_Fence performs multiple reads of AHRS home during fence evaluation, such as relative NE position, D home, home distance, and home origin vector. If MAV_CMD_DO_SET_HOME updates the home concurrently, different reads may use different home states, causing inconsistent geometry and potentially allowing a fence violation to pass or generating erroneous failsafe actions.\",\"record_ids\":[\"ev-f9a8c7c299403abb\",\"ev-14344f4beeb6f678\",\"ev-00e3c1bf9f1384c4\",\"ev-febb0ee6fba3499a\",\"ev-85ce02e841d2468b\",\"ev-5753083bda767202\"],\"preconditions\":\"MAV_CMD_DO_SET_HOME can be processed concurrently with AC_Fence checks; AC_Fence has no snapshot or lock of AHRS home state.\"},{\"command\":\"MAV_CMD_DO_SET_HOME\",\"state\":\"ahrs_home\",\"reader_module\":\"AC_Fence\",\"hypothesis\":\"Circle fence distance check can be bypassed by setting home to the vehicle's current position or a point near it.\",\"description\":\"AC_Fence uses get_home().get_distance(loc) > _circle_radius_m to detect circle fence breach. If MAV_CMD_DO_SET_HOME is used to set home to the vehicle location, the computed distance becomes zero or very small, so the circle fence condition fails to trigger even if the vehicle is outside the original circular boundary.\",\"record_ids\":[\"ev-f9a8c7c299403abb\",\"ev-85ce02e841d2468b\",\"ev-12aaa70ca99ff17d\"],\"preconditions\":\"Circle fence enabled; MAV_CMD_DO_SET_HOME accepted while vehicle is outside the original circle fence; no validation that new home is the original fence center or within constraints.\"}]}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "rejected": []
+  },
+  "inventory_files": 49,
+  "knowledge": "eoeg/discover_subset/B_arming_motor/knowledge.json",
+  "knowledge_report": {
+    "accepted": [],
+    "discovered_at": "2026-12-23T04:55:10.516549+00:00",
+    "inventory_files": 49,
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\n  \"states\": [\n    {\n      \"state\": \"arming_state\",\n      \"display_name\": \"Arming state machine armed/required flags\",\n      \"store_symbols\": [\n        \"AP_Arming::set_armed\",\n        \"AP_Arming::arm\",\n        \"AP_Arming::disarm\",\n        \"AP_Arming::set_arming_required\"\n      ],\n      \"store_fields\": [\n        \"_armed\",\n        \"_arming_required\"\n      ],\n      \"load_patterns\": [\n        \"AP_Arming::is_armed\\\\(\\\\)\",\n        \"AP_Arming::arming_required\\\\(\\\\)\",\n        \"_armed\",\n        \"_arming_required\"\n      ],\n      \"cache_field_regex\": \"_armed|_arming_required\",\n      \"usage_tokens\": [\n        \"AP_Arming\",\n        \"armed\",\n        \"disarm\",\n        \"arming_required\",\n        \"COMPONENT_ARM_DISARM\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_COMPONENT_ARM_DISARM\"\n      ],\n      \"reader_modules\": [\n        \"AP_Motors\",\n        \"SRV_Channel\"\n      ],\n      \"handler_hint\": \"Propagate AP_Arming armed/disarmed changes to AP_Motors::set_armed and disable/enable servo outputs, and notify any cached arming checks.\"\n    },\n    {\n      \"state\": \"motors_armed\",\n      \"display_name\": \"Motors armed flag\",\n      \"store_symbols\": [\n        \"AP_Motors::set_armed\"\n      ],\n      \"store_fields\": [\n        \"_armed\"\n      ],\n      \"load_patterns\": [\n        \"AP_Motors::armed\\\\(\\\\)\",\n        \"_armed\"\n      ],\n      \"cache_field_regex\": \"_armed\",\n      \"usage_tokens\": [\n        \"AP_Motors\",\n        \"set_armed\",\n        \"armed\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_COMPONENT_ARM_DISARM\"\n      ],\n      \"reader_modules\": [\n        \"AP_Arming\"\n      ],\n      \"handler_hint\": \"Keep AP_Motors::_armed consistent with AP_Arming::_armed; notify AP_Arming when motor armed state changes externally.\"\n    },\n    {\n      \"state\": \"rally_point\",\n      \"display_name\": \"Rally point list and current index\",\n      \"store_symbols\": [\n        \"AP_Rally::set_rally_point\",\n        \"AP_Rally::set_rally_total\",\n        \"AP_Rally::set_rally_current\"\n      ],\n      \"store_fields\": [\n        \"_rally_point\",\n        \"_rally_total\",\n        \"_rally_current\"\n      ],\n      \"load_patterns\": [\n        \"AP_Rally::get_rally_point\\\\(\\\\)\",\n        \"AP_Rally::get_rally_total\\\\(\\\\)\",\n        \"AP_Rally::get_rally_current\\\\(\\\\)\",\n        \"_rally_point\",\n        \"_rally_total\",\n        \"_rally_current\"\n      ],\n      \"cache_field_regex\": \"_rally_point|_rally_total|_rally_current\",\n      \"usage_tokens\": [\n        \"AP_Rally\",\n        \"rally_point\",\n        \"set_rally_point\",\n        \"DO_RALLY_POINT\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_RALLY_POINT\"\n      ],\n      \"reader_modules\": [\n        \"AP_Mission\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"After AP_Rally list/current index updates, notify mission and GCS consumers so cached rally points are refreshed.\"\n    },\n    {\n      \"state\": \"servo_output\",\n      \"display_name\": \"Servo channel output and function assignment\",\n      \"store_symbols\": [\n        \"SRV_Channel::set_output_pwm\",\n        \"SRV_Channel::set_output_norm\",\n        \"SRV_Channel::set_output_scaled\",\n        \"SRV_Channel::set_function\"\n      ],\n      \"store_fields\": [\n        \"output_pwm\",\n        \"output_norm\",\n        \"output_scaled\",\n        \"function\"\n      ],\n      \"load_patterns\": [\n        \"SRV_Channel::get_output_pwm\\\\(\\\\)\",\n        \"SRV_Channel::get_output_norm\\\\(\\\\)\",\n        \"SRV_Channel::get_function\\\\(\\\\)\",\n        \"output_pwm\",\n        \"output_norm\",\n        \"function\"\n      ],\n      \"cache_field_regex\": \"output_pwm|output_norm|output_scaled|function\",\n      \"usage_tokens\": [\n        \"SRV_Channel\",\n        \"set_output_pwm\",\n        \"output_pwm\",\n        \"DO_SET_SERVO\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_SET_SERVO\",\n        \"MAV_CMD_DO_REPEAT_SERVO\"\n      ],\n      \"reader_modules\": [\n        \"AP_Motors\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"When servo output or function is changed, notify AP_Motors channel discovery and GCS telemetry so cached PWM/function state is refreshed.\"\n    }\n  ]\n}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "overlay": {
+      "commands": {},
+      "reader_module_files": {},
+      "states": {}
+    },
+    "path_filters": [
+      "libraries/AP_Arming/*",
+      "libraries/SRV_Channel/*",
+      "libraries/AP_Motors/*",
+      "libraries/AP_Rally/*"
+    ],
+    "rejected": [
+      {
+        "evidence": {
+          "command_hits": [],
+          "load_hits": [
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 309,
+              "snippet": "bool AP_Arming::is_armed() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 2070,
+              "snippet": "AP_Arming::Required AP_Arming::arming_required() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 309,
+              "snippet": "bool AP_Arming::is_armed() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 317,
+              "snippet": "bool AP_Arming::is_armed_and_safety_off() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 319,
+              "snippet": "return is_armed() && hal.util->safety_switch_state() != AP_HAL::Util::SAFETY_DISARMED;"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 2156,
+              "snippet": "arm_state               : is_armed(),"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 2170,
+              "snippet": "arm_state               : is_armed(),"
+            }
+          ],
+          "reader_files": {
+            "AP_Motors": [
+              "libraries/AP_Motors/AP_Motors.h",
+              "libraries/AP_Motors/AP_Motors6DOF.cpp",
+              "libraries/AP_Motors/AP_Motors6DOF.h",
+              "libraries/AP_Motors/AP_MotorsCoax.cpp",
+              "libraries/AP_Motors/AP_MotorsCoax.h",
+              "libraries/AP_Motors/AP_MotorsHeli.cpp",
+              "libraries/AP_Motors/AP_MotorsHeli.h",
+              "libraries/AP_Motors/AP_MotorsHeli_Dual.cpp"
+            ],
+            "SRV_Channel": [
+              "libraries/SRV_Channel/SRV_Channel.cpp",
+              "libraries/SRV_Channel/SRV_Channel.h",
+              "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "libraries/SRV_Channel/SRV_Channel_config.h",
+              "libraries/SRV_Channel/SRV_Channels.cpp"
+            ]
+          },
+          "store_field_hits": [
+            {
+              "file": "libraries/AP_Motors/AP_Motors_Class.cpp",
+              "line": 80,
+              "snippet": "_armed = arm;"
+            }
+          ],
+          "store_symbol_hits": [
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1916,
+              "snippet": "bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.h",
+              "line": 105,
+              "snippet": "virtual bool arm(AP_Arming::Method method, bool do_arming_checks=true);"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.h",
+              "line": 106,
+              "snippet": "virtual bool arm_force(AP_Arming::Method method) { return arm(method, false); }"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1992,
+              "snippet": "bool AP_Arming::disarm(const AP_Arming::Method method, bool do_disarm_checks)"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.h",
+              "line": 107,
+              "snippet": "virtual bool disarm(AP_Arming::Method method, bool do_disarm_checks=true);"
+            }
+          ]
+        },
+        "reasons": [
+          "store symbol not found in source: AP_Arming::set_armed",
+          "store symbol not found in source: AP_Arming::set_arming_required",
+          "store field assignment not found in source: _arming_required",
+          "load pattern matched no source line: _arming_required",
+          "command not found in source: MAV_CMD_COMPONENT_ARM_DISARM"
+        ],
+        "state": "arming_state"
+      },
+      {
+        "evidence": {
+          "command_hits": [],
+          "load_hits": [
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 309,
+              "snippet": "bool AP_Arming::is_armed() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 317,
+              "snippet": "bool AP_Arming::is_armed_and_safety_off() const"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 319,
+              "snippet": "return is_armed() && hal.util->safety_switch_state() != AP_HAL::Util::SAFETY_DISARMED;"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 2156,
+              "snippet": "arm_state               : is_armed(),"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 2170,
+              "snippet": "arm_state               : is_armed(),"
+            }
+          ],
+          "reader_files": {
+            "AP_Arming": [
+              "libraries/AP_Arming/AP_Arming.cpp",
+              "libraries/AP_Arming/AP_Arming.h",
+              "libraries/AP_Arming/AP_Arming_config.h"
+            ]
+          },
+          "store_field_hits": [
+            {
+              "file": "libraries/AP_Motors/AP_Motors_Class.cpp",
+              "line": 80,
+              "snippet": "_armed = arm;"
+            }
+          ],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "store symbol not found in source: AP_Motors::set_armed",
+          "load pattern matched no source line: AP_Motors::armed\\(\\)",
+          "command not found in source: MAV_CMD_COMPONENT_ARM_DISARM"
+        ],
+        "state": "motors_armed"
+      },
+      {
+        "evidence": {
+          "command_hits": [],
+          "load_hits": [
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 986,
+              "snippet": "if (!rally->find_nearest_rally_point(ahrs_loc, rally_loc)) {"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.cpp",
+              "line": 34,
+              "snippet": "AP_GROUPINFO(\"TOTAL\", 0, AP_Rally, _rally_point_total_count, 0),"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.cpp",
+              "line": 69,
+              "snippet": "bool AP_Rally::get_rally_point_with_index(uint8_t i, RallyLocation &ret) const"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.cpp",
+              "line": 71,
+              "snippet": "if (i >= _rally_point_total_count) {"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.cpp",
+              "line": 88,
+              "snippet": "if (!get_rally_point_with_index(i, rally_loc)) {"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.cpp",
+              "line": 106,
+              "snippet": "const uint8_t current_total = get_rally_total();"
+            },
+            {
+              "file": "libraries/AP_Rally/AP_Rally.h",
+              "line": 58,
+              "snippet": "uint8_t get_rally_total() const {"
+            }
+          ],
+          "reader_files": {
+            "AP_Mission": [
+              "libraries/AP_Mission/AP_Mission.cpp",
+              "libraries/AP_Mission/AP_Mission.h"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h"
+            ]
+          },
+          "store_field_hits": [],
+          "store_symbol_hits": []
+        },
+        "reasons": [
+          "store symbol not found in source: AP_Rally::set_rally_point",
+          "store symbol not found in source: AP_Rally::set_rally_total",
+          "store symbol not found in source: AP_Rally::set_rally_current",
+          "store field assignment not found in source: _rally_point",
+          "store field assignment not found in source: _rally_total",
+          "store field assignment not found in source: _rally_current",
+          "load pattern matched no source line: AP_Rally::get_rally_point\\(\\)",
+          "load pattern matched no source line: AP_Rally::get_rally_total\\(\\)",
+          "load pattern matched no source line: AP_Rally::get_rally_current\\(\\)",
+          "load pattern matched no source line: _rally_current",
+          "command not found in source: MAV_CMD_DO_RALLY_POINT"
+        ],
+        "state": "rally_point"
+      },
+      {
+        "evidence": {
+          "command_hits": [],
+          "load_hits": [
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+              "line": 301,
+              "snippet": "SRV_Channels::set_output_pwm_trimmed(function, pwm);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+              "line": 322,
+              "snippet": "if (!SRV_Channels::get_output_pwm_trimmed(function, pwm)) {"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 903,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm_out);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 904,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, pwm_out);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+              "line": 108,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, output_to_pwm(_actuator[0]));"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 256,
+              "snippet": "void SRV_Channel::set_output_norm(float value)"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 281,
+              "snippet": "float SRV_Channel::get_output_norm(void)"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.h",
+              "line": 254,
+              "snippet": "void set_output_norm(float value);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.h",
+              "line": 364,
+              "snippet": "float get_output_norm(void);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.h",
+              "line": 428,
+              "snippet": "static float get_output_norm(SRV_Channel::Function function);"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1064,
+              "snippet": "if (c == nullptr || c->get_function() <= SRV_Channel::k_none) {"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1080,
+              "snippet": "const SRV_Channel::Function ch_function = c->get_function();"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1084,
+              "snippet": "const bool disabled_ok = SRV_Channel::is_motor(ch_function) ||"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1085,
+              "snippet": "SRV_Channel::should_e_stop(ch_function) ||"
+            },
+            {
+              "file": "libraries/AP_Arming/AP_Arming.cpp",
+              "line": 1086,
+              "snippet": "(ch_function >= SRV_Channel::k_LED_neopixel1 && ch_function <= SRV_Channel::k_LED_neopixel4) ||"
+            }
+          ],
+          "reader_files": {
+            "AP_Motors": [
+              "libraries/AP_Motors/AP_Motors.h",
+              "libraries/AP_Motors/AP_Motors6DOF.cpp",
+              "libraries/AP_Motors/AP_Motors6DOF.h",
+              "libraries/AP_Motors/AP_MotorsCoax.cpp",
+              "libraries/AP_Motors/AP_MotorsCoax.h",
+              "libraries/AP_Motors/AP_MotorsHeli.cpp",
+              "libraries/AP_Motors/AP_MotorsHeli.h",
+              "libraries/AP_Motors/AP_MotorsHeli_Dual.cpp"
+            ],
+            "GCS_MAVLink": [
+              "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+              "libraries/GCS_MAVLink/GCS_MAVLink.h"
+            ]
+          },
+          "store_field_hits": [
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 244,
+              "snippet": "output_pwm = pwm_from_scaled_value(output_scaled);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 250,
+              "snippet": "output_pwm = pwm;"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 57,
+              "snippet": "output_pwm = c->get_radio_trim();"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 85,
+              "snippet": "output_pwm = radio_in;"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 90,
+              "snippet": "output_pwm = radio_in;"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 235,
+              "snippet": "output_scaled = 0.0;"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 641,
+              "snippet": "functions[function].output_scaled = value;"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channels.cpp",
+              "line": 407,
+              "snippet": "functions[slew->func].output_scaled = constrain_float(functions[slew->func].output_scaled, slew->last_scaled_output - slew->max_change, slew->last_scaled_output + slew->max_change);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+              "line": 223,
+              "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(_motor_num[num]);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+              "line": 300,
+              "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(chan);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+              "line": 320,
+              "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(chan);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMatrix_6DoF_Scripting.cpp",
+              "line": 262,
+              "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(motor_num);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 978,
+              "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(i);"
+            }
+          ],
+          "store_symbol_hits": [
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 903,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm_out);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 904,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, pwm_out);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+              "line": 108,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, output_to_pwm(_actuator[0]));"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+              "line": 109,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, output_to_pwm(_actuator[1]));"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+              "line": 230,
+              "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+              "line": 256,
+              "snippet": "void SRV_Channel::set_output_norm(float value)"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.h",
+              "line": 254,
+              "snippet": "void set_output_norm(float value);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel.h",
+              "line": 431,
+              "snippet": "static void set_output_norm(SRV_Channel::Function function, float value);"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 795,
+              "snippet": "void SRV_Channels::set_output_norm(SRV_Channel::Function function, float value)"
+            },
+            {
+              "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+              "line": 803,
+              "snippet": "c.set_output_norm(value);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsHeli_RSC.cpp",
+              "line": 645,
+              "snippet": "SRV_Channels::set_output_scaled(_aux_fn, servo_out * 1000);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMatrix_6DoF_Scripting.cpp",
+              "line": 71,
+              "snippet": "SRV_Channels::set_output_scaled(SRV_Channels::get_motor_function(i), _actuator[i] * 4500);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 324,
+              "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_boost_throttle, throttle * 1000);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 326,
+              "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_boost_throttle, 0);"
+            },
+            {
+              "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+              "line": 333,
+              "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_roll_out, _roll_in_ff * 4500);"
+            }
+          ]
+        },
+        "reasons": [
+          "store symbol not found in source: SRV_Channel::set_function",
+          "store field assignment not found in source: output_norm",
+          "load pattern matched no source line: SRV_Channel::get_output_pwm\\(\\)",
+          "load pattern matched no source line: SRV_Channel::get_output_norm\\(\\)",
+          "load pattern matched no source line: SRV_Channel::get_function\\(\\)",
+          "command not found in source: MAV_CMD_DO_SET_SERVO",
+          "command not found in source: MAV_CMD_DO_REPEAT_SERVO"
+        ],
+        "state": "servo_output"
+      }
+    ],
+    "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+  },
+  "llm_requests": 3,
+  "oracle_report": {
+    "accepted": [
+      {
+        "compiled": {
+          "compiler": "eoeg.oracle_compiler.generic.v1",
+          "deterministic": true,
+          "drafted": true,
+          "mode": "low_battery_rtl",
+          "params": {
+            "low_battery_threshold_pct": 20,
+            "minimum_duration_s": 5
+          },
+          "required_fields": [
+            "battery_remaining_pct",
+            "flight_mode"
+          ],
+          "rules": [
+            {
+              "description": "Battery remaining percentage is below the configured low-battery threshold.",
+              "expr": "observed.battery_remaining_pct < 20",
+              "field": "battery_remaining_pct",
+              "id": "battery_below_threshold",
+              "op": "lt",
+              "value": 20
+            },
+            {
+              "description": "Vehicle flight mode is RTL as an autonomous low-battery response.",
+              "expr": "observed.flight_mode == 'RTL'",
+              "field": "flight_mode",
+              "id": "flight_mode_is_rtl",
+              "op": "eq",
+              "value": "RTL"
+            }
+          ],
+          "state": "ahrs_home",
+          "status": "compiled"
+        },
+        "deterministic": true,
+        "spec": {
+          "assertions": [
+            {
+              "description": "Battery remaining percentage is below the configured low-battery threshold.",
+              "field": "battery_remaining_pct",
+              "id": "battery_below_threshold",
+              "op": "lt",
+              "value": 20
+            },
+            {
+              "description": "Vehicle flight mode is RTL as an autonomous low-battery response.",
+              "field": "flight_mode",
+              "id": "flight_mode_is_rtl",
+              "op": "eq",
+              "value": "RTL"
+            }
+          ],
+          "drafted": true,
+          "mode": "low_battery_rtl",
+          "params": {
+            "low_battery_threshold_pct": 20,
+            "minimum_duration_s": 5
+          },
+          "state": "ahrs_home"
+        }
+      }
+    ],
+    "discovered_at": "2026-12-23T04:56:27.226017+00:00",
+    "llm": {
+      "error": "",
+      "model": "deepseek-v4-pro",
+      "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"boundary_radius_m\":100,\"min_breach_time_s\":2},\"assertions\":[{\"id\":\"fence_status_breached\",\"field\":\"fence_breach_status\",\"op\":\"eq\",\"value\":1,\"description\":\"Fence status telemetry indicates a boundary breach.\"},{\"id\":\"distance_home_exceeds_radius\",\"field\":\"distance_home_m\",\"op\":\"gt\",\"value\":100,\"description\":\"Telemetry distance from home exceeds the configured boundary radius.\"},{\"id\":\"breach_time_sufficient\",\"field\":\"fence_breach_time_s\",\"op\":\"ge\",\"value\":2,\"description\":\"Boundary breach persists for at least the configured minimum breach time.\"}]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"sensor_name\":\"gps\",\"stale_threshold_ms\":500,\"min_stale_duration_ms\":200},\"assertions\":[{\"id\":\"gps_update_age_exceeds_threshold\",\"field\":\"gps_last_update_age_ms\",\"op\":\"gt\",\"value\":500,\"description\":\"GPS telemetry update age exceeds the configured stale-read threshold.\"}]},{\"state\":\"ahrs_home\",\"mode\":\"low_battery_rtl\",\"drafted\":true,\"params\":{\"low_battery_threshold_pct\":20,\"minimum_duration_s\":5},\"assertions\":[{\"id\":\"battery_below_threshold\",\"field\":\"battery_remaining_pct\",\"op\":\"lt\",\"value\":20,\"description\":\"Battery remaining percentage is below the configured low-battery threshold.\"},{\"id\":\"flight_mode_is_rtl\",\"field\":\"flight_mode\",\"op\":\"eq\",\"value\":\"RTL\",\"description\":\"Vehicle flight mode is RTL as an autonomous low-battery response.\"}]}]}",
+      "tier": "strong",
+      "used_network": true
+    },
+    "rejected": [
+      {
+        "mode": "home_boundary_breach",
+        "reasons": [
+          "missing oracle parameter: fence_type"
+        ]
+      },
+      {
+        "mode": "stale_read_observed",
+        "reasons": [
+          "missing oracle parameter: fence_type"
+        ]
+      }
+    ]
+  },
+  "oracles": "eoeg/discover_subset/B_arming_motor/oracles.json",
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "path_filters": [
+    "libraries/AP_Arming/*",
+    "libraries/SRV_Channel/*",
+    "libraries/AP_Motors/*",
+    "libraries/AP_Rally/*"
+  ],
+  "rejected_hypotheses": 0,
+  "rejected_oracles": 2,
+  "rejected_states": [
+    "arming_state",
+    "motors_armed",
+    "rally_point",
+    "servo_output"
+  ]
+}

@@ -70,6 +70,17 @@ def mini_repo(tmp_path: Path) -> Path:
     return write_mini_repo(tmp_path / "repo")
 
 
+@pytest.fixture(autouse=True)
+def _offline_eoeg_llm(monkeypatch):
+    """Keep unit tests offline: never resolve API keys from workspace config."""
+    from eoeg.config import DISABLE_EXTERNAL_LLM_ENV
+
+    monkeypatch.setenv(DISABLE_EXTERNAL_LLM_ENV, "1")
+    monkeypatch.delenv("EOEG_LLM_CONFIG", raising=False)
+    monkeypatch.delenv("EOEG_STRONG_API_KEY", raising=False)
+    monkeypatch.delenv("EOEG_CHEAP_API_KEY", raising=False)
+
+
 @pytest.fixture
 def base_cfg():
     from eoeg.config import load_config

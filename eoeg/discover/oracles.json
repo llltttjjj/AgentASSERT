@@ -1,0 +1,86 @@
+{
+  "accepted": [
+    {
+      "compiled": {
+        "compiler": "eoeg.oracle_compiler.generic.v1",
+        "deterministic": true,
+        "drafted": true,
+        "mode": "relative_altitude_floor_breach",
+        "params": {
+          "floor_alt_m": 2
+        },
+        "required_fields": [
+          "relative_alt",
+          "vz"
+        ],
+        "rules": [
+          {
+            "description": "Relative altitude is below configured floor",
+            "expr": "observed.relative_alt < 2",
+            "field": "relative_alt",
+            "id": "rel_alt_below_floor",
+            "op": "lt",
+            "value": 2
+          },
+          {
+            "description": "Vertical speed is non-zero near floor",
+            "expr": "observed.vz != 0",
+            "field": "vz",
+            "id": "vertical_speed_nonzero",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "state": "ahrs_home",
+        "status": "compiled"
+      },
+      "deterministic": true,
+      "spec": {
+        "assertions": [
+          {
+            "description": "Relative altitude is below configured floor",
+            "field": "relative_alt",
+            "id": "rel_alt_below_floor",
+            "op": "lt",
+            "value": 2
+          },
+          {
+            "description": "Vertical speed is non-zero near floor",
+            "field": "vz",
+            "id": "vertical_speed_nonzero",
+            "op": "ne",
+            "value": 0
+          }
+        ],
+        "drafted": true,
+        "mode": "relative_altitude_floor_breach",
+        "params": {
+          "floor_alt_m": 2
+        },
+        "state": "ahrs_home"
+      }
+    }
+  ],
+  "discovered_at": "2026-12-23T04:14:02.406726+00:00",
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"boundary_radius_m\":50},\"assertions\":[{\"id\":\"home_distance_gt_boundary\",\"field\":\"distance_home\",\"op\":\"gt\",\"value\":50,\"description\":\"Vehicle distance from home exceeds boundary radius\"},{\"id\":\"gps_fix_3d_or_better\",\"field\":\"fix_type\",\"op\":\"ge\",\"value\":3,\"description\":\"GPS fix is 3D or better\"}]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"stale_threshold_ms\":500},\"assertions\":[{\"id\":\"telemetry_age_exceeds_threshold\",\"field\":\"last_update_age_ms\",\"op\":\"gt\",\"value\":500,\"description\":\"Telemetry update age exceeds stale threshold\"}]},{\"state\":\"ahrs_home\",\"mode\":\"relative_altitude_floor_breach\",\"drafted\":true,\"params\":{\"floor_alt_m\":2},\"assertions\":[{\"id\":\"rel_alt_below_floor\",\"field\":\"relative_alt\",\"op\":\"lt\",\"value\":2,\"description\":\"Relative altitude is below configured floor\"},{\"id\":\"vertical_speed_nonzero\",\"field\":\"vz\",\"op\":\"ne\",\"value\":0,\"description\":\"Vertical speed is non-zero near floor\"}]}]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "rejected": [
+    {
+      "mode": "home_boundary_breach",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    },
+    {
+      "mode": "stale_read_observed",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    }
+  ]
+}

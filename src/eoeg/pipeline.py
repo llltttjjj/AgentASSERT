@@ -9,9 +9,11 @@ from typing import Any
 from . import knowledge
 from .codeql import extract_codeql_evidence
 from .config import load_config
+from .discover import discover_hypotheses, discover_knowledge, discover_oracles
 from .evidence_orchestrator import EvidenceOrchestrator
+from .llm import make_llm
 from .models import SCH, EvidenceRecord, Finding, Verdict, utc_now
-from .planner import plan_from_scg
+from .planner import plan_from_scg, sch_from_candidate
 from .refiner import refine_sch
 from .report import render_report, write_report
 from .static_scan import extract_source_evidence
@@ -94,18 +96,43 @@ def cmd_audit(
     scg_path: str,
     cfg: dict[str, Any],
     out_audit: str,
-    trace_path: str = "",
+    trace_path: str | None = None,
     source_root: str = "",
+    knowledge_overlay: dict[str, Any] | None = None,
+    oracle_specs: dict[str, dict[str, Any]] | None = None,
+    candidates_path: str = "",
 ) -> dict[str, Any]:
     scg = SCG(scg_path)
     root = source_root or str(scg.source_root)
-    trace = trace_path or (cfg.get("trace") or {}).get("output_path", "")
+    trace = (trace_path if trace_path is not None
+             else (cfg.get("trace") or {}).get("output_path", ""))
     trace_full = f"{trace}.audit.jsonl" if trace else None
     orch = EvidenceOrchestrator(scg, cfg, trace_full)
     findings: list[Finding] = []
     reported_schs: list[tuple[Finding, SCH]] = []
+    registry = (
+        knowledge.resolve_registry(knowledge_overlay)
+        if knowledge_overlay else None
+    )
+    planned = plan_from_scg(scg, cfg, registry=registry, oracle_specs=oracle_specs)
+    planned_keys = {(s.command, s.state, s.reader_module): s for s in planned}
+    candidates = _read_jsonl(candidates_path) if candidates_path else []
+    for candidate in candidates:
+        key = (
+            str(candidate.get("command", "")),
+            str(candidate.get("state", "")),
+            str(candidate.get("reader_module", "")),
+        )
+        matched = planned_keys.get(key)
+        if matched is not None:
+            matched.planner_meta["llm_candidate"] = candidate
+            continue
+        sch = sch_from_candidate(candidate, cfg, framework=scg.framework)
+        if sch is not None and key not in planned_keys:
+            planned.append(sch)
+            planned_keys[key] = sch
     try:
-        for sch in plan_from_scg(scg, cfg):
+        for sch in planned:
             finding = orch.audit_sch(sch)
             findings.append(finding)
             reported_schs.append((finding, sch))
@@ -213,6 +240,87 @@ def cmd_report(
     return {"report": str(path), "bytes": len(markdown)}
 
 
+def _oracle_specs_from_report(
+    report: dict[str, Any], cfg: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    allow_drafted = bool(
+        (cfg.get("discover") or {}).get("use_drafted_oracles", False)
+    )
+    specs: dict[str, dict[str, Any]] = {}
+    for item in report.get("accepted", []):
+        spec = dict(item.get("spec") or {})
+        state = str(spec.get("state", ""))
+        mode = str(spec.get("mode", ""))
+        if not state or not mode:
+            continue
+        if spec.get("drafted") and not allow_drafted:
+            continue
+        specs[state] = spec
+    return specs
+
+
+def cmd_discover(
+    *,
+    repo: str,
+    cfg: dict[str, Any],
+    scg_path: str = "",
+    out_knowledge: str = "",
+    out_oracles: str = "",
+    out_candidates: str = "",
+    llm: Any = None,
+) -> dict[str, Any]:
+    paths = cfg.get("paths") or {}
+    out_knowledge = out_knowledge or paths.get(
+        "knowledge_overlay", "eoeg/discover/knowledge.json"
+    )
+    out_oracles = out_oracles or paths.get(
+        "oracle_drafts", "eoeg/discover/oracles.json"
+    )
+    out_candidates = out_candidates or paths.get(
+        "candidates", "eoeg/discover/candidates.jsonl"
+    )
+    client = llm or make_llm(cfg)
+    scg = SCG(scg_path) if scg_path and Path(scg_path).exists() else None
+    try:
+        knowledge_report = discover_knowledge(repo, cfg, llm=client, scg=scg)
+        oracle_report = discover_oracles(
+            cfg, llm=client, knowledge_report=knowledge_report
+        )
+        hypothesis_report = discover_hypotheses(scg, cfg, llm=client)
+    finally:
+        if scg is not None:
+            scg.close()
+    for path, payload in (
+        (out_knowledge, knowledge_report),
+        (out_oracles, oracle_report),
+    ):
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(
+            json.dumps(payload, indent=2, sort_keys=True, default=str),
+            encoding="utf-8",
+        )
+    _write_jsonl(out_candidates, hypothesis_report["accepted"])
+    return {
+        "knowledge": str(out_knowledge),
+        "oracles": str(out_oracles),
+        "candidates": str(out_candidates),
+        "path_filters": knowledge_report.get("path_filters", []),
+        "inventory_files": knowledge_report.get("inventory_files", 0),
+        "llm_requests": int(getattr(client, "request_count", 0)),
+        "overlay": knowledge_report["overlay"],
+        "accepted_states": [a["state"] for a in knowledge_report["accepted"]],
+        "rejected_states": [r["state"] for r in knowledge_report["rejected"]],
+        "accepted_oracles": len(oracle_report["accepted"]),
+        "rejected_oracles": len(oracle_report["rejected"]),
+        "hypotheses": len(hypothesis_report["accepted"]),
+        "rejected_hypotheses": len(hypothesis_report["rejected"]),
+        "knowledge_report": knowledge_report,
+        "oracle_report": oracle_report,
+        "hypothesis_report": hypothesis_report,
+    }
+
+
 def cmd_run_pipeline(
     *,
     repo: str,
@@ -224,6 +332,7 @@ def cmd_run_pipeline(
     report_path: str = "",
     work_dir: str = "",
     sitl_mode: str = "",
+    discover: bool = False,
 ) -> dict[str, Any]:
     paths = cfg.get("paths") or {}
     evidence_db = evidence_db or paths.get("evidence_store", "eoeg/evidence_store.sqlite")
@@ -231,19 +340,50 @@ def cmd_run_pipeline(
     audit_path = audit_path or paths.get("audit", "eoeg/audit.jsonl")
     verdicts_path = verdicts_path or paths.get("verdicts", "eoeg/verdicts.jsonl")
     report_path = report_path or paths.get("report", "eoeg/report.md")
+    explicit_work_dir = bool(work_dir)
     work_dir = work_dir or paths.get("work_dir", "eoeg/run")
     framework = str((cfg.get("pipeline") or {}).get("framework", "ardupilot"))
     use_codeql = bool((cfg.get("pipeline") or {}).get("use_codeql", False))
-    if use_codeql:
-        codeql_db = str(paths.get("codeql_db", "eoeg/codeql_db"))
-        records = extract_codeql_evidence(repo, db_path=codeql_db)
-        backend = "codeql"
-    else:
-        records = extract_source_evidence(repo)
-        backend = "static_scan"
-    record_count = _store_records(evidence_db, records, repo, framework)
-    scg_info = build_scg(evidence_db, scg_path, framework=framework, source_root=repo)
-    audit_info = cmd_audit(scg_path=scg_path, cfg=cfg, out_audit=audit_path, source_root=repo)
+    discover_enabled = bool(discover or (cfg.get("discover") or {}).get("enabled", False))
+    knowledge_overlay: dict[str, Any] | None = None
+    oracle_specs: dict[str, dict[str, Any]] | None = None
+    candidates_path = ""
+    discover_info: dict[str, Any] | None = None
+
+    def _extract_and_build(
+        registry: dict[str, Any] | None = None,
+    ) -> tuple[str, int, dict[str, Any]]:
+        if use_codeql:
+            codeql_db = str(paths.get("codeql_db", "eoeg/codeql_db"))
+            records = extract_codeql_evidence(repo, db_path=codeql_db)
+            backend = "codeql"
+        else:
+            records = extract_source_evidence(repo, registry=registry)
+            backend = "static_scan"
+        count = _store_records(evidence_db, records, repo, framework)
+        info = build_scg(evidence_db, scg_path, framework=framework, source_root=repo)
+        return backend, count, info
+
+    backend, record_count, scg_info = _extract_and_build()
+    if discover_enabled:
+        discover_info = cmd_discover(repo=repo, cfg=cfg, scg_path=scg_path)
+        knowledge_overlay = discover_info["overlay"]
+        if knowledge_overlay and (
+            knowledge_overlay.get("states") or knowledge_overlay.get("commands")
+        ):
+            backend, record_count, scg_info = _extract_and_build(
+                registry=knowledge.resolve_registry(knowledge_overlay)
+            )
+        oracle_specs = _oracle_specs_from_report(discover_info["oracle_report"], cfg)
+        candidates_path = discover_info["candidates"]
+    audit_info = cmd_audit(
+        scg_path=scg_path, cfg=cfg, out_audit=audit_path, source_root=repo,
+        knowledge_overlay=knowledge_overlay,
+        oracle_specs=oracle_specs,
+        candidates_path=candidates_path,
+        trace_path=(str(Path(work_dir) / "trace.jsonl")
+                    if explicit_work_dir else None),
+    )
     verify_info = cmd_verify(
         audit_path=audit_path,
         out_verdicts=verdicts_path,
@@ -259,7 +399,7 @@ def cmd_run_pipeline(
         cfg=cfg,
         repo_path=repo,
     )
-    return {
+    result: dict[str, Any] = {
         "backend": backend,
         "evidence_db": str(evidence_db),
         "records": record_count,
@@ -268,3 +408,16 @@ def cmd_run_pipeline(
         "verify": verify_info,
         "report": report_info,
     }
+    if discover_info is not None:
+        result["discover"] = {
+            "knowledge": discover_info["knowledge"],
+            "oracles": discover_info["oracles"],
+            "candidates": discover_info["candidates"],
+            "accepted_states": discover_info["accepted_states"],
+            "rejected_states": discover_info["rejected_states"],
+            "accepted_oracles": discover_info["accepted_oracles"],
+            "rejected_oracles": discover_info["rejected_oracles"],
+            "hypotheses": discover_info["hypotheses"],
+            "rejected_hypotheses": discover_info["rejected_hypotheses"],
+        }
+    return result

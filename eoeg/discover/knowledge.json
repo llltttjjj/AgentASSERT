@@ -1,0 +1,964 @@
+{
+  "accepted": [],
+  "discovered_at": "2026-12-23T04:13:07.967084+00:00",
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\n  \"states\": [\n    {\n      \"state\": \"mission_current\",\n      \"display_name\": \"Current Mission Item and Mission State\",\n      \"store_symbols\": [\n        \"AP_Mission::set_current_cmd\",\n        \"AP_Mission::replace_cmd\",\n        \"AP_Mission::clear\",\n        \"MissionItemProtocol_Waypoints::update_items\",\n        \"GCS_MAVLINK::handle_mission_item\",\n        \"GCS_MAVLINK::handle_mission_count\",\n        \"GCS_MAVLINK::handle_mission_request_list\"\n      ],\n      \"store_fields\": [\n        \"_current_cmd\",\n        \"_cmd_total\",\n        \"_commands\",\n        \"_last_change_time_ms\",\n        \"_nav_cmd\"\n      ],\n      \"load_patterns\": [\n        \"\\\\bAP_Mission::get_current_nav_cmd\\\\b\",\n        \"\\\\bAP_Mission::get_next_nav_cmd\\\\b\",\n        \"\\\\bAP_Mission::get_current_nav_index\\\\b\",\n        \"\\\\bAP_Mission::set_mode_cmd\\\\b\"\n      ],\n      \"cache_field_regex\": \"(?:_current_cmd|_cmd_total|_commands|_last_change_time_ms)\",\n      \"usage_tokens\": [\n        \"mission current\",\n        \"mission item\",\n        \"waypoint index\",\n        \"nav cmd\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_MISSION_START\",\n        \"MAV_CMD_MISSION_STOP\",\n        \"MAV_CMD_DO_SET_MISSION_CURRENT\"\n      ],\n      \"reader_modules\": [\n        \"mode_auto\",\n        \"mode_rtl\",\n        \"commands_logic\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"Broadcast mission change after upload or MAV_CMD_DO_SET_MISSION_CURRENT so mode_auto re-reads AP_Mission and avoids acting on stale current_cmd.\"\n    },\n    {\n      \"state\": \"rally_points\",\n      \"display_name\": \"Rally Point List\",\n      \"store_symbols\": [\n        \"AP_Rally::set_rally_point\",\n        \"AP_Rally::set_rally_total\",\n        \"AP_Rally::truncate\",\n        \"MissionItemProtocol_Rally::update_items\",\n        \"GCS_MAVLINK::handle_rally_point\"\n      ],\n      \"store_fields\": [\n        \"_rally_points\",\n        \"_rally_total\",\n        \"_changed\"\n      ],\n      \"load_patterns\": [\n        \"\\\\bAP_Rally::get_rally_point\\\\b\",\n        \"\\\\bAP_Rally::find_rally_location\\\\b\",\n        \"\\\\bAP_Rally::get_rally_total\\\\b\"\n      ],\n      \"cache_field_regex\": \"(?:_rally_points|_rally_total|_changed)\",\n      \"usage_tokens\": [\n        \"rally point\",\n        \"rally location\",\n        \"RTL rally\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_NAV_RALLY_POINT\"\n      ],\n      \"reader_modules\": [\n        \"mode_rtl\",\n        \"mode_auto\",\n        \"AP_Rally\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"Invalidate cached rally location in mode_rtl after MissionItemProtocol_Rally updates, otherwise RTL may use a removed or stale rally point.\"\n    },\n    {\n      \"state\": \"fence_points\",\n      \"display_name\": \"Geo-fence Geometry and Enable State\",\n      \"store_symbols\": [\n        \"AC_Fence::set_fence_location_with_alt\",\n        \"AC_Fence::enable\",\n        \"AC_Fence::disable\",\n        \"MissionItemProtocol_Fence::update_items\",\n        \"GCS_MAVLINK::handle_fence_message\"\n      ],\n      \"store_fields\": [\n        \"_fence\",\n        \"_fence_count\",\n        \"_enabled\",\n        \"_breached\"\n      ],\n      \"load_patterns\": [\n        \"\\\\bAC_Fence::check_fence\\\\b\",\n        \"\\\\bAC_Fence::pre_arm_check\\\\b\",\n        \"\\\\bAC_Fence::get_breaches\\\\b\",\n        \"\\\\bAC_Fence::enabled\\\\b\"\n      ],\n      \"cache_field_regex\": \"(?:_fence|_fence_count|_enabled|_breached)\",\n      \"usage_tokens\": [\n        \"fence\",\n        \"geofence\",\n        \"fence breach\",\n        \"fence enable\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_FENCE_ENABLE\",\n        \"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION\",\n        \"MAV_CMD_NAV_FENCE_RETURN_POINT\"\n      ],\n      \"reader_modules\": [\n        \"mode_auto\",\n        \"failsafe\",\n        \"mode_loiter\",\n        \"AC_Avoidance\",\n        \"fence\"\n      ],\n      \"handler_hint\": \"Call AC_Fence::update after item protocol changes so fail-safe and navigation consumers use fresh fence state and new polygon vertices.\"\n    },\n    {\n      \"state\": \"guided_target\",\n      \"display_name\": \"Guided Mode Target\",\n      \"store_symbols\": [\n        \"ModeGuided::set_target_location\",\n        \"ModeGuided::set_target_velocity\",\n        \"ModeGuided::set_target_pos\",\n        \"ModeGuided::set_target_angle\",\n        \"ModeGuided::takeoff_start\",\n        \"GCS_MAVLINK::handle_command_long\",\n        \"AP_ExternalControl_Copter::set_guided_target\"\n      ],\n      \"store_fields\": [\n        \"_target_location\",\n        \"_target_vel\",\n        \"_target_pos\",\n        \"_target_yaw_rate\",\n        \"_takeoff_complete\"\n      ],\n      \"load_patterns\": [\n        \"\\\\bModeGuided::update\\\\b\",\n        \"\\\\bModeGuided::pos_control_run\\\\b\",\n        \"\\\\bModeGuided::vel_control_run\\\\b\",\n        \"\\\\bModeGuided::yaw_control_run\\\\b\"\n      ],\n      \"cache_field_regex\": \"(?:_target_|_takeoff_complete|_guided)\",\n      \"usage_tokens\": [\n        \"guided target\",\n        \"reposition\",\n        \"takeoff target\",\n        \"velocity target\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_NAV_TAKEOFF\",\n        \"MAV_CMD_NAV_WAYPOINT\",\n        \"MAV_CMD_NAV_LOITER_UNLIM\",\n        \"MAV_CMD_DO_REPOSITION\"\n      ],\n      \"reader_modules\": [\n        \"mode_guided\",\n        \"AC_PosControl\",\n        \"commands\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"Trigger ModeGuided notification on MAVLink guided target commands; otherwise the position/velocity controller may keep a stale target after command changes.\"\n    },\n    {\n      \"state\": \"mount_target\",\n      \"display_name\": \"Camera/Gimbal Mount Target\",\n      \"store_symbols\": [\n        \"AP_Mount::set_angle_target\",\n        \"AP_Mount::set_rate_target\",\n        \"AP_Mount::set_roi_target\",\n        \"AP_Mount::set_mode\",\n        \"GCS_MAVLINK::handle_mount_control\",\n        \"GCS_MAVLINK::handle_mount_configure\"\n      ],\n      \"store_fields\": [\n        \"_angle_ef\",\n        \"_rate_rads\",\n        \"_roi_target\",\n        \"_mount_mode\",\n        \"_target_valid\"\n      ],\n      \"load_patterns\": [\n        \"\\\\bAP_Mount::update\\\\b\",\n        \"\\\\bAP_Mount::get_angle_target\\\\b\",\n        \"\\\\bAP_Mount::get_rate_target\\\\b\",\n        \"\\\\bAP_Mount::get_roi_target\\\\b\"\n      ],\n      \"cache_field_regex\": \"(?:_angle_ef|_rate_rads|_roi_target|_mount_mode|_target_valid)\",\n      \"usage_tokens\": [\n        \"mount\",\n        \"gimbal\",\n        \"ROI\",\n        \"camera target\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_MOUNT_CONTROL\",\n        \"MAV_CMD_DO_MOUNT_CONFIGURE\",\n        \"MAV_CMD_DO_SET_ROI\"\n      ],\n      \"reader_modules\": [\n        \"AP_Camera\",\n        \"AP_Mount\",\n        \"GCS_MAVLink\",\n        \"mount drivers\"\n      ],\n      \"handler_hint\": \"Notify AP_Mount update after MAVLink gimbal commands; camera/ROI consumers may cache stale mount target if no notification is emitted.\"\n    }\n  ]\n}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "rejected": [
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "AntennaTracker/GCS_MAVLink_Tracker.cpp",
+            "line": 372,
+            "snippet": "case MAV_CMD_MISSION_START:"
+          },
+          {
+            "file": "ArduCopter/GCS_MAVLink_Copter.cpp",
+            "line": 540,
+            "snippet": "case MAV_CMD_MISSION_START:"
+          },
+          {
+            "file": "ArduPlane/GCS_MAVLink_Plane.cpp",
+            "line": 802,
+            "snippet": "case MAV_CMD_MISSION_START:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 749,
+            "snippet": "MAV_CMD_DO_SET_MISSION_CURRENT which provides an acknowledgement"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 5827,
+            "snippet": "case MAV_CMD_DO_SET_MISSION_CURRENT:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 604,
+            "snippet": "bool AP_Mission::get_next_nav_cmd(uint16_t start_index, Mission_Command& cmd)"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 617,
+            "snippet": "bool AP_Mission::get_next_nav_cmd(uint16_t start_index, Mission_Command& cmd, jump_tracking_array_t &jump_state)"
+          }
+        ],
+        "reader_files": {
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ],
+          "commands_logic": [
+            "ArduPlane/commands_logic.cpp",
+            "ArduSub/commands_logic.cpp"
+          ],
+          "mode_auto": [
+            "AntennaTracker/mode_auto.cpp",
+            "ArduCopter/mode_auto.cpp",
+            "ArduPlane/mode_auto.cpp",
+            "ArduSub/mode_auto.cpp",
+            "Blimp/mode_auto.cpp",
+            "Rover/mode_auto.cpp"
+          ],
+          "mode_rtl": [
+            "ArduCopter/mode_rtl.cpp",
+            "ArduPlane/mode_rtl.cpp",
+            "Blimp/mode_rtl.cpp",
+            "Rover/mode_rtl.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 104,
+            "snippet": "_last_change_time_ms = AP_HAL::millis();"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 344,
+            "snippet": "_last_change_time_ms = AP_HAL::millis();"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 1093,
+            "snippet": "_last_change_time_ms = AP_HAL::millis();"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 128,
+            "snippet": "_last_change_time_ms = AP_HAL::millis();"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.h",
+            "line": 103,
+            "snippet": "uint32_t _last_change_time_ms = 0xFFFFFFFF;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 175,
+            "snippet": "_nav_cmd = _rejoin.cmd;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 199,
+            "snippet": "_nav_cmd = _resume_cmd;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 746,
+            "snippet": "_nav_cmd = cmd;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 2322,
+            "snippet": "_nav_cmd = cmd;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 2792,
+            "snippet": "_nav_cmd = _rejoin.cmd;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "ArduPlane/mode_auto.cpp",
+            "line": 39,
+            "snippet": "plane.mission.set_current_cmd(hal.util->persistent_data.waypoint_num);"
+          },
+          {
+            "file": "libraries/AP_AdvancedFailsafe/AP_AdvancedFailsafe.cpp",
+            "line": 256,
+            "snippet": "mission.set_current_cmd(_wp_comms_hold);"
+          },
+          {
+            "file": "libraries/AP_AdvancedFailsafe/AP_AdvancedFailsafe.cpp",
+            "line": 275,
+            "snippet": "mission.set_current_cmd(_wp_gps_loss);"
+          },
+          {
+            "file": "libraries/AP_AdvancedFailsafe/AP_AdvancedFailsafe.cpp",
+            "line": 308,
+            "snippet": "mission.set_current_cmd(_saved_wp);"
+          },
+          {
+            "file": "libraries/AP_AdvancedFailsafe/AP_AdvancedFailsafe.cpp",
+            "line": 328,
+            "snippet": "mission.set_current_cmd(_saved_wp);"
+          },
+          {
+            "file": "libraries/AP_Filesystem/AP_Filesystem_Mission.cpp",
+            "line": 439,
+            "snippet": "if (!mission.replace_cmd(idx, cmd)) {"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 573,
+            "snippet": "bool AP_Mission::replace_cmd(uint16_t index, const Mission_Command& cmd)"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 848,
+            "snippet": "return AP_Mission::replace_cmd(index, cmd);"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.h",
+            "line": 588,
+            "snippet": "bool replace_cmd(uint16_t index, const Mission_Command& cmd);"
+          },
+          {
+            "file": "libraries/AP_Mission/examples/AP_Mission_test/AP_Mission_test.cpp",
+            "line": 1253,
+            "snippet": "if (!mission.replace_cmd(4, cmd)) {"
+          },
+          {
+            "file": "Rover/RC_Channel_Rover.cpp",
+            "line": 165,
+            "snippet": "rover.mode_auto.mission.clear();"
+          },
+          {
+            "file": "libraries/AC_AutoTune/AC_AutoTune_FreqResp.cpp",
+            "line": 29,
+            "snippet": "meas_peak_info_buffer.clear();"
+          },
+          {
+            "file": "libraries/AC_AutoTune/AC_AutoTune_FreqResp.cpp",
+            "line": 30,
+            "snippet": "tgt_peak_info_buffer.clear();"
+          },
+          {
+            "file": "libraries/AC_Avoidance/AP_OADijkstra.cpp",
+            "line": 765,
+            "snippet": "_fence_visgraph.clear();"
+          },
+          {
+            "file": "libraries/AC_Avoidance/AP_OADijkstra.cpp",
+            "line": 799,
+            "snippet": "visgraph.clear();"
+          },
+          {
+            "file": "ArduPlane/GCS_MAVLink_Plane.cpp",
+            "line": 465,
+            "snippet": "callback from handle_mission_item()"
+          },
+          {
+            "file": "ArduPlane/GCS_MAVLink_Plane.cpp",
+            "line": 474,
+            "snippet": "callback from handle_mission_item()"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 631,
+            "snippet": "void handle_mission_item(const mavlink_message_t &msg);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 966,
+            "snippet": "void GCS_MAVLINK::handle_mission_item(const mavlink_message_t &msg)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 1055,
+            "snippet": "prot->handle_mission_item(msg, mission_item_int);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: MissionItemProtocol_Waypoints::update_items",
+        "store field assignment not found in source: _current_cmd",
+        "store field assignment not found in source: _cmd_total",
+        "store field assignment not found in source: _commands",
+        "load pattern matched no source line: \\bAP_Mission::get_current_nav_cmd\\b",
+        "load pattern matched no source line: \\bAP_Mission::get_current_nav_index\\b",
+        "load pattern matched no source line: \\bAP_Mission::set_mode_cmd\\b",
+        "command not found in source: MAV_CMD_MISSION_STOP"
+      ],
+      "state": "mission_current"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 1026,
+            "snippet": "case MAV_CMD_NAV_RALLY_POINT:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Rally.cpp",
+            "line": 60,
+            "snippet": "if (cmd.command != MAV_CMD_NAV_RALLY_POINT) {"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Rally.cpp",
+            "line": 131,
+            "snippet": "command: MAV_CMD_NAV_RALLY_POINT,"
+          }
+        ],
+        "load_hits": [],
+        "reader_files": {
+          "AP_Rally": [
+            "libraries/AP_Rally/AP_Rally.cpp",
+            "libraries/AP_Rally/AP_Rally.h",
+            "ArduCopter/AP_Rally.cpp",
+            "ArduCopter/AP_Rally.h",
+            "Rover/AP_Rally.cpp",
+            "Rover/AP_Rally.h",
+            "libraries/AP_Rally/AP_Rally_config.h"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ],
+          "mode_auto": [
+            "AntennaTracker/mode_auto.cpp",
+            "ArduCopter/mode_auto.cpp",
+            "ArduPlane/mode_auto.cpp",
+            "ArduSub/mode_auto.cpp",
+            "Blimp/mode_auto.cpp",
+            "Rover/mode_auto.cpp"
+          ],
+          "mode_rtl": [
+            "ArduCopter/mode_rtl.cpp",
+            "ArduPlane/mode_rtl.cpp",
+            "Blimp/mode_rtl.cpp",
+            "Rover/mode_rtl.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AP_Filesystem/AP_Filesystem_Mission.cpp",
+            "line": 511,
+            "snippet": "rally->truncate(0);"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 326,
+            "snippet": "truncate(0);"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 340,
+            "snippet": "void AP_Mission::truncate(uint16_t index)"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.h",
+            "line": 570,
+            "snippet": "void truncate(uint16_t index);"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 95,
+            "snippet": "void AP_Rally::truncate(uint8_t num)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 652,
+            "snippet": "void handle_rally_point(const mavlink_message_t &msg) const;"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: AP_Rally::set_rally_point",
+        "store symbol not found in source: AP_Rally::set_rally_total",
+        "store symbol not found in source: MissionItemProtocol_Rally::update_items",
+        "store field assignment not found in source: _rally_points",
+        "store field assignment not found in source: _rally_total",
+        "store field assignment not found in source: _changed",
+        "load pattern matched no source line: \\bAP_Rally::get_rally_point\\b",
+        "load pattern matched no source line: \\bAP_Rally::find_rally_location\\b",
+        "load pattern matched no source line: \\bAP_Rally::get_rally_total\\b"
+      ],
+      "state": "rally_points"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 1122,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          },
+          {
+            "file": "ArduPlane/commands_logic.cpp",
+            "line": 325,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          },
+          {
+            "file": "Rover/mode_auto.cpp",
+            "line": 708,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 1021,
+            "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 33,
+            "snippet": "MAV_CMD ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION; // initialised to avoid compiler warning"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 37,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION;"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission.cpp",
+            "line": 1025,
+            "snippet": "case MAV_CMD_NAV_FENCE_RETURN_POINT:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 45,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_RETURN_POINT;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 135,
+            "snippet": "case MAV_CMD_NAV_FENCE_RETURN_POINT:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 555,
+            "snippet": "bool AC_Fence::pre_arm_check(char *failure_msg, const uint8_t failure_msg_len) const"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1383,
+            "snippet": "bool AC_Fence::pre_arm_check(char *failure_msg, const uint8_t failure_msg_len) const  { return true; }"
+          }
+        ],
+        "reader_files": {
+          "AC_Avoidance": [
+            "libraries/AC_Avoidance/AC_Avoid.cpp",
+            "libraries/AC_Avoidance/AC_Avoid.h",
+            "libraries/AC_Avoidance/AC_Avoidance_Logging.cpp",
+            "libraries/AC_Avoidance/AC_Avoidance_config.h",
+            "libraries/AC_Avoidance/AP_OABendyRuler.cpp",
+            "libraries/AC_Avoidance/AP_OABendyRuler.h",
+            "libraries/AC_Avoidance/AP_OADatabase.cpp",
+            "libraries/AC_Avoidance/AP_OADatabase.h"
+          ],
+          "failsafe": [
+            "ArduCopter/failsafe.cpp",
+            "ArduPlane/failsafe.cpp",
+            "ArduSub/failsafe.cpp",
+            "Blimp/failsafe.cpp",
+            "Rover/failsafe.cpp"
+          ],
+          "mode_auto": [
+            "AntennaTracker/mode_auto.cpp",
+            "ArduCopter/mode_auto.cpp",
+            "ArduPlane/mode_auto.cpp",
+            "ArduSub/mode_auto.cpp",
+            "Blimp/mode_auto.cpp",
+            "Rover/mode_auto.cpp"
+          ],
+          "mode_loiter": [
+            "ArduCopter/mode_loiter.cpp",
+            "ArduPlane/mode_loiter.cpp",
+            "Blimp/mode_loiter.cpp",
+            "Rover/mode_loiter.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AC_Avoidance/AC_Avoid.cpp",
+            "line": 784,
+            "snippet": "AC_Fence &_fence = *fence;"
+          },
+          {
+            "file": "libraries/AP_CANManager/AP_SLCANIface.cpp",
+            "line": 444,
+            "snippet": "_enabled = false;"
+          },
+          {
+            "file": "libraries/AP_CANManager/AP_SLCANIface.cpp",
+            "line": 454,
+            "snippet": "_enabled = true;"
+          },
+          {
+            "file": "libraries/AP_CANManager/AP_SLCANIface.cpp",
+            "line": 474,
+            "snippet": "_enabled = true;"
+          },
+          {
+            "file": "libraries/AP_CANManager/AP_SLCANIface.cpp",
+            "line": 485,
+            "snippet": "_enabled = false;"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 126,
+            "snippet": "_enabled[i] = false;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "ArduCopter/toy_mode.cpp",
+            "line": 446,
+            "snippet": "copter.fence.enable(false, AC_FENCE_ALL_FENCES);"
+          },
+          {
+            "file": "ArduCopter/toy_mode.cpp",
+            "line": 475,
+            "snippet": "copter.fence.enable(true, AC_FENCE_ALL_FENCES);"
+          },
+          {
+            "file": "ArduCopter/toy_mode.cpp",
+            "line": 638,
+            "snippet": "copter.fence.enable(false);"
+          },
+          {
+            "file": "ArduCopter/toy_mode.cpp",
+            "line": 659,
+            "snippet": "copter.fence.enable(false, AC_FENCE_ALL_FENCES);"
+          },
+          {
+            "file": "ArduCopter/toy_mode.cpp",
+            "line": 666,
+            "snippet": "copter.fence.enable(true, AC_FENCE_ALL_FENCES);"
+          },
+          {
+            "file": "libraries/AP_Avoidance/AP_Avoidance.h",
+            "line": 122,
+            "snippet": "void disable() { _enabled.set(false); };"
+          },
+          {
+            "file": "libraries/AP_Camera/AP_RunCam.h",
+            "line": 372,
+            "snippet": "osd->disable();"
+          },
+          {
+            "file": "libraries/AP_HAL_ChibiOS/RCInput.cpp",
+            "line": 62,
+            "snippet": "sig_reader.disable();"
+          },
+          {
+            "file": "libraries/AP_HAL_ChibiOS/SoftSigReader.cpp",
+            "line": 95,
+            "snippet": "void SoftSigReader::disable(void)"
+          },
+          {
+            "file": "libraries/AP_HAL_ChibiOS/SoftSigReader.h",
+            "line": 39,
+            "snippet": "void disable(void);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 656,
+            "snippet": "void handle_fence_message(const mavlink_message_t &msg);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: AC_Fence::set_fence_location_with_alt",
+        "store symbol not found in source: MissionItemProtocol_Fence::update_items",
+        "store field assignment not found in source: _fence_count",
+        "store field assignment not found in source: _breached",
+        "load pattern matched no source line: \\bAC_Fence::check_fence\\b",
+        "load pattern matched no source line: \\bAC_Fence::get_breaches\\b",
+        "load pattern matched no source line: \\bAC_Fence::enabled\\b"
+      ],
+      "state": "fence_points"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "ArduCopter/GCS_MAVLink_Copter.cpp",
+            "line": 518,
+            "snippet": "case MAV_CMD_NAV_TAKEOFF:"
+          },
+          {
+            "file": "ArduCopter/RC_Channel_Copter.cpp",
+            "line": 254,
+            "snippet": "cmd.id = MAV_CMD_NAV_TAKEOFF;"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 792,
+            "snippet": "case MAV_CMD_NAV_TAKEOFF:                   // 22"
+          },
+          {
+            "file": "ArduCopter/RC_Channel_Copter.cpp",
+            "line": 270,
+            "snippet": "cmd.id = MAV_CMD_NAV_WAYPOINT;"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 796,
+            "snippet": "case MAV_CMD_NAV_WAYPOINT:                  // 16  Navigate to Waypoint"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 958,
+            "snippet": "case MAV_CMD_NAV_WAYPOINT:"
+          },
+          {
+            "file": "ArduCopter/GCS_MAVLink_Copter.cpp",
+            "line": 549,
+            "snippet": "case MAV_CMD_NAV_LOITER_UNLIM:"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 806,
+            "snippet": "case MAV_CMD_NAV_LOITER_UNLIM:              // 17 Loiter indefinitely"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 1049,
+            "snippet": "case MAV_CMD_NAV_LOITER_UNLIM:"
+          },
+          {
+            "file": "ArduCopter/GCS_MAVLink_Copter.cpp",
+            "line": 508,
+            "snippet": "case MAV_CMD_DO_REPOSITION:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "AntennaTracker/mode_guided.cpp",
+            "line": 22,
+            "snippet": "void ModeGuided::update()"
+          },
+          {
+            "file": "ArduPlane/mode_guided.cpp",
+            "line": 30,
+            "snippet": "void ModeGuided::update()"
+          },
+          {
+            "file": "Rover/mode_guided.cpp",
+            "line": 22,
+            "snippet": "void ModeGuided::update()"
+          },
+          {
+            "file": "ArduCopter/mode_guided.cpp",
+            "line": 797,
+            "snippet": "void ModeGuided::pos_control_run()"
+          }
+        ],
+        "reader_files": {
+          "AC_PosControl": [
+            "libraries/AC_AttitudeControl/AC_PosControl.cpp",
+            "libraries/AC_AttitudeControl/AC_PosControl.h"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ],
+          "commands": [
+            "ArduCopter/commands.cpp",
+            "ArduPlane/commands.cpp",
+            "ArduSub/commands.cpp",
+            "Blimp/commands.cpp",
+            "Rover/commands.cpp"
+          ],
+          "mode_guided": [
+            "AntennaTracker/mode_guided.cpp",
+            "ArduCopter/mode_guided.cpp",
+            "ArduPlane/mode_guided.cpp",
+            "ArduSub/mode_guided.cpp",
+            "Rover/mode_guided.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/SITL/SIM_Precland.cpp",
+            "line": 230,
+            "snippet": "_target_pos = position_wrt_device;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "ArduCopter/AP_ExternalControl_Copter.cpp",
+            "line": 33,
+            "snippet": "return copter.set_target_location(loc);"
+          },
+          {
+            "file": "ArduCopter/Copter.cpp",
+            "line": 279,
+            "snippet": "bool Copter::set_target_location(const Location& target_loc)"
+          },
+          {
+            "file": "ArduCopter/Copter.cpp",
+            "line": 557,
+            "snippet": "return set_target_location(new_loc);"
+          },
+          {
+            "file": "ArduCopter/Copter.h",
+            "line": 676,
+            "snippet": "bool set_target_location(const Location& target_loc) override;"
+          },
+          {
+            "file": "ArduPlane/AP_ExternalControl_Plane.cpp",
+            "line": 19,
+            "snippet": "return plane.set_target_location(loc);"
+          },
+          {
+            "file": "ArduCopter/mode.h",
+            "line": 671,
+            "snippet": "void takeoff_start(const Location& dest_loc);"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 429,
+            "snippet": "void ModeAuto::takeoff_start(const Location& dest_loc)"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 1573,
+            "snippet": "takeoff_start(cmd.content.location);"
+          },
+          {
+            "file": "libraries/AP_Frsky_Telem/AP_Frsky_MAVliteMsgHandler.cpp",
+            "line": 15,
+            "snippet": "void AP_Frsky_MAVliteMsgHandler::handle_command_long(const AP_Frsky_MAVlite_Message &rxmsg)"
+          },
+          {
+            "file": "libraries/AP_Frsky_Telem/AP_Frsky_MAVliteMsgHandler.cpp",
+            "line": 280,
+            "snippet": "handle_command_long(rxmsg);"
+          },
+          {
+            "file": "libraries/AP_Frsky_Telem/AP_Frsky_MAVliteMsgHandler.h",
+            "line": 26,
+            "snippet": "void handle_command_long(const AP_Frsky_MAVlite_Message &rxmsg);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 748,
+            "snippet": "void handle_command_long(const mavlink_message_t &msg);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 4485,
+            "snippet": "handle_command_long(msg);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: ModeGuided::set_target_velocity",
+        "store symbol not found in source: ModeGuided::set_target_pos",
+        "store symbol not found in source: ModeGuided::set_target_angle",
+        "store symbol not found in source: AP_ExternalControl_Copter::set_guided_target",
+        "store field assignment not found in source: _target_location",
+        "store field assignment not found in source: _target_vel",
+        "store field assignment not found in source: _target_yaw_rate",
+        "store field assignment not found in source: _takeoff_complete",
+        "load pattern matched no source line: \\bModeGuided::vel_control_run\\b",
+        "load pattern matched no source line: \\bModeGuided::yaw_control_run\\b"
+      ],
+      "state": "guided_target"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "ArduCopter/GCS_MAVLink_Copter.cpp",
+            "line": 593,
+            "snippet": "case MAV_CMD_DO_MOUNT_CONTROL:"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 893,
+            "snippet": "case MAV_CMD_DO_MOUNT_CONTROL:          // 205"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 1116,
+            "snippet": "case MAV_CMD_DO_MOUNT_CONTROL:"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 601,
+            "snippet": "case MAV_CMD_DO_MOUNT_CONFIGURE:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 5868,
+            "snippet": "case MAV_CMD_DO_MOUNT_CONFIGURE:"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 885,
+            "snippet": "case MAV_CMD_DO_SET_ROI:                // 201"
+          },
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 1113,
+            "snippet": "case MAV_CMD_DO_SET_ROI:"
+          },
+          {
+            "file": "ArduPlane/commands_logic.cpp",
+            "line": 171,
+            "snippet": "case MAV_CMD_DO_SET_ROI:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 221,
+            "snippet": "void AP_Mount::update()"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 789,
+            "snippet": "bool AP_Mount::get_angle_target(uint8_t instance, float& roll_deg, float& pitch_deg, float& yaw_deg, bool& yaw_is_earth_frame)"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 779,
+            "snippet": "bool AP_Mount::get_rate_target(uint8_t instance, float& roll_degs, float& pitch_degs, float& yaw_degs, bool& yaw_is_earth_frame)"
+          }
+        ],
+        "reader_files": {
+          "AP_Camera": [
+            "libraries/AP_Camera/AP_Camera.cpp",
+            "libraries/AP_Camera/AP_Camera.h",
+            "libraries/AP_Camera/AP_Camera_Backend.cpp",
+            "libraries/AP_Camera/AP_Camera_Backend.h",
+            "libraries/AP_Camera/AP_Camera_Logging.cpp",
+            "libraries/AP_Camera/AP_Camera_MAVLink.cpp",
+            "libraries/AP_Camera/AP_Camera_MAVLink.h",
+            "libraries/AP_Camera/AP_Camera_MAVLinkCamV2.cpp"
+          ],
+          "AP_Mount": [
+            "libraries/AP_Mount/AP_Mount.cpp",
+            "libraries/AP_Mount/AP_Mount.h",
+            "libraries/AP_Mount/AP_Mount_Alexmos.cpp",
+            "libraries/AP_Mount/AP_Mount_Alexmos.h",
+            "libraries/AP_Mount/AP_Mount_Backend.cpp",
+            "libraries/AP_Mount/AP_Mount_Backend.h",
+            "libraries/AP_Mount/AP_Mount_Backend_Serial.cpp",
+            "libraries/AP_Mount/AP_Mount_Backend_Serial.h"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AP_Mount/AP_Mount_Backend.cpp",
+            "line": 264,
+            "snippet": "_roi_target = target_loc;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "ArduCopter/mode_auto.cpp",
+            "line": 2116,
+            "snippet": "copter.camera_mount.set_angle_target(cmd.content.mount_control.roll, cmd.content.mount_control.pitch, cmd.content.mount_control.yaw, false);"
+          },
+          {
+            "file": "ArduPlane/commands_logic.cpp",
+            "line": 185,
+            "snippet": "camera_mount.set_angle_target(cmd.content.mount_control.roll, cmd.content.mount_control.pitch, cmd.content.mount_control.yaw, false);"
+          },
+          {
+            "file": "ArduSub/commands_logic.cpp",
+            "line": 659,
+            "snippet": "camera_mount.set_angle_target(cmd.content.mount_control.roll, cmd.content.mount_control.pitch, cmd.content.mount_control.yaw, false);"
+          },
+          {
+            "file": "ArduSub/joystick.cpp",
+            "line": 226,
+            "snippet": "camera_mount.set_angle_target(0, 0, 0, false);"
+          },
+          {
+            "file": "ArduSub/system.cpp",
+            "line": 89,
+            "snippet": "camera_mount.set_angle_target(0, 0, 0, false);"
+          },
+          {
+            "file": "libraries/AP_Mission/AP_Mission_Commands.cpp",
+            "line": 237,
+            "snippet": "mount->set_rate_target(gimbal_instance, 0, cmd.content.gimbal_manager_pitchyaw.pitch_rate_degs, cmd.content.gimbal_manager_pitchyaw.yaw_rate_degs, cmd.content.gimbal_manager_pitchyaw.flags & GIMBAL_MA"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 355,
+            "snippet": "void AP_Mount::set_rate_target(uint8_t instance, float roll_degs, float pitch_degs, float yaw_degs, bool yaw_lock)"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 363,
+            "snippet": "backend->set_rate_target(roll_degs, pitch_degs, yaw_degs, yaw_lock);"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 431,
+            "snippet": "backend->set_rate_target(0, pitch_rate_degs, yaw_rate_degs, flags & GIMBAL_MANAGER_FLAGS_YAW_LOCK);"
+          },
+          {
+            "file": "libraries/AP_Mount/AP_Mount.cpp",
+            "line": 508,
+            "snippet": "backend->set_rate_target(roll_rate_degs, pitch_rate_degs, yaw_rate_degs, flags & GIMBAL_MANAGER_FLAGS_YAW_LOCK);"
+          },
+          {
+            "file": "ArduCopter/autoyaw.cpp",
+            "line": 192,
+            "snippet": "copter.camera_mount.set_roi_target(roi_location);"
+          },
+          {
+            "file": "ArduCopter/mode_circle.cpp",
+            "line": 35,
+            "snippet": "s->set_roi_target(circle_center);"
+          },
+          {
+            "file": "ArduPlane/commands_logic.cpp",
+            "line": 178,
+            "snippet": "camera_mount.set_roi_target(cmd.content.location);"
+          },
+          {
+            "file": "ArduSub/mode_auto.cpp",
+            "line": 411,
+            "snippet": "sub.camera_mount.set_roi_target(roi_location);"
+          },
+          {
+            "file": "Rover/mode_auto.cpp",
+            "line": 583,
+            "snippet": "rover.camera_mount.set_roi_target(cmd.content.location);"
+          },
+          {
+            "file": "AntennaTracker/GCS_MAVLink_Tracker.cpp",
+            "line": 364,
+            "snippet": "tracker.set_mode(tracker.mode_servotest, ModeReason::SERVOTEST);"
+          },
+          {
+            "file": "AntennaTracker/GCS_MAVLink_Tracker.cpp",
+            "line": 373,
+            "snippet": "tracker.set_mode(tracker.mode_auto, ModeReason::GCS_COMMAND);"
+          },
+          {
+            "file": "AntennaTracker/Tracker.h",
+            "line": 202,
+            "snippet": "void set_mode(Mode &newmode, ModeReason reason);"
+          },
+          {
+            "file": "AntennaTracker/Tracker.h",
+            "line": 203,
+            "snippet": "bool set_mode(uint8_t new_mode, ModeReason reason) override;"
+          },
+          {
+            "file": "AntennaTracker/system.cpp",
+            "line": 72,
+            "snippet": "set_mode(*newmode, ModeReason::STARTUP);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: GCS_MAVLINK::handle_mount_control",
+        "store symbol not found in source: GCS_MAVLINK::handle_mount_configure",
+        "store field assignment not found in source: _angle_ef",
+        "store field assignment not found in source: _rate_rads",
+        "store field assignment not found in source: _mount_mode",
+        "store field assignment not found in source: _target_valid",
+        "load pattern matched no source line: \\bAP_Mount::get_roi_target\\b",
+        "invalid reader module name: 'mount drivers'"
+      ],
+      "state": "mount_target"
+    }
+  ],
+  "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+}

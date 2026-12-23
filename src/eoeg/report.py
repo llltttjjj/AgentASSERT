@@ -179,13 +179,15 @@ def _verified_section(idx, f, sch, v, store):
             f"| {res.get('id', '')} | {_md_escape(res.get('observed'))} | "
             f"{_md_escape(res.get('expected'))} | {res.get('passed')} |"
         )
+    sitl_mode = str((v.diagnostics or {}).get("sitl_mode", "") or "")
+    repro_mode = "real" if sitl_mode in {"sitl", "real"} else "mock"
     lines.extend([
         "", "#### Reproduction", "",
         f"- **Synthesized SITL script**: `{v.script_path}`",
         "",
         "```bash",
         "PYTHONPATH=src .venv/bin/python -m eoeg.cli run-pipeline \\",
-        "  --repo reference/ardupilot --no-human-evidence --sitl-mode mock",
+        f"  --repo reference/ardupilot --no-human-evidence --sitl-mode {repro_mode}",
         "```",
         "",
         "#### SITL Log Excerpt", "",

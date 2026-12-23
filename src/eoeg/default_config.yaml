@@ -9,6 +9,8 @@ models:
     model: "deepseek-v4-pro"
     api_key_env: "EOEG_STRONG_API_KEY"
     temperature: 0.0
+    timeout_s: 180
+    max_retries: 2
   refiner:
     tier: strong
     provider: openai_compatible
@@ -16,6 +18,8 @@ models:
     model: "deepseek-v4-pro"
     api_key_env: "EOEG_STRONG_API_KEY"
     temperature: 0.0
+    timeout_s: 180
+    max_retries: 2
   evidence_classifier:
     tier: cheap
     provider: openai_compatible
@@ -23,6 +27,8 @@ models:
     model: "deepseek-flash"
     api_key_env: "EOEG_CHEAP_API_KEY"
     temperature: 0.0
+    timeout_s: 60
+    max_retries: 2
   verifier_explainer:
     tier: cheap
     provider: openai_compatible
@@ -30,12 +36,14 @@ models:
     model: "deepseek-flash"
     api_key_env: "EOEG_CHEAP_API_KEY"
     temperature: 0.0
+    timeout_s: 60
+    max_retries: 2
 evidence:
   window: 8
   max_iterations: 6
   notification_patterns:
     - "invalidate"
-    - "notify"
+    - "(?<![A-Za-z0-9_])notify"
     - "home_changed"
     - "on_home_change"
     - "fence.*(update|recheck|notify|invalidate)"
@@ -44,6 +52,19 @@ oracle:
   supported_modes:
     - "home_boundary_breach"
     - "stale_read_observed"
+    - "motor_estop_while_armed"
+    - "fence_manual_recovery_reset"
+    - "fence_disable_while_armed"
+llm:
+  max_requests: 0
+discover:
+  enabled: false
+  max_files: 4000
+  path_filters: []
+  max_candidates: 12
+  max_pairs: 8
+  max_hypotheses: 12
+  use_drafted_oracles: false
 sitl:
   mode: "mock"
   timeout_s: 120
@@ -71,6 +92,9 @@ paths:
   verdicts: "eoeg/verdicts.jsonl"
   report: "eoeg/report.md"
   work_dir: "eoeg/run"
+  knowledge_overlay: "eoeg/discover/knowledge.json"
+  oracle_drafts: "eoeg/discover/oracles.json"
+  candidates: "eoeg/discover/candidates.jsonl"
 pipeline:
   use_codeql: false
   framework: ardupilot

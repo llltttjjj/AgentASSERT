@@ -1,0 +1,502 @@
+{
+  "accepted": [],
+  "discovered_at": "2026-12-23T04:55:10.516549+00:00",
+  "inventory_files": 49,
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\n  \"states\": [\n    {\n      \"state\": \"arming_state\",\n      \"display_name\": \"Arming state machine armed/required flags\",\n      \"store_symbols\": [\n        \"AP_Arming::set_armed\",\n        \"AP_Arming::arm\",\n        \"AP_Arming::disarm\",\n        \"AP_Arming::set_arming_required\"\n      ],\n      \"store_fields\": [\n        \"_armed\",\n        \"_arming_required\"\n      ],\n      \"load_patterns\": [\n        \"AP_Arming::is_armed\\\\(\\\\)\",\n        \"AP_Arming::arming_required\\\\(\\\\)\",\n        \"_armed\",\n        \"_arming_required\"\n      ],\n      \"cache_field_regex\": \"_armed|_arming_required\",\n      \"usage_tokens\": [\n        \"AP_Arming\",\n        \"armed\",\n        \"disarm\",\n        \"arming_required\",\n        \"COMPONENT_ARM_DISARM\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_COMPONENT_ARM_DISARM\"\n      ],\n      \"reader_modules\": [\n        \"AP_Motors\",\n        \"SRV_Channel\"\n      ],\n      \"handler_hint\": \"Propagate AP_Arming armed/disarmed changes to AP_Motors::set_armed and disable/enable servo outputs, and notify any cached arming checks.\"\n    },\n    {\n      \"state\": \"motors_armed\",\n      \"display_name\": \"Motors armed flag\",\n      \"store_symbols\": [\n        \"AP_Motors::set_armed\"\n      ],\n      \"store_fields\": [\n        \"_armed\"\n      ],\n      \"load_patterns\": [\n        \"AP_Motors::armed\\\\(\\\\)\",\n        \"_armed\"\n      ],\n      \"cache_field_regex\": \"_armed\",\n      \"usage_tokens\": [\n        \"AP_Motors\",\n        \"set_armed\",\n        \"armed\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_COMPONENT_ARM_DISARM\"\n      ],\n      \"reader_modules\": [\n        \"AP_Arming\"\n      ],\n      \"handler_hint\": \"Keep AP_Motors::_armed consistent with AP_Arming::_armed; notify AP_Arming when motor armed state changes externally.\"\n    },\n    {\n      \"state\": \"rally_point\",\n      \"display_name\": \"Rally point list and current index\",\n      \"store_symbols\": [\n        \"AP_Rally::set_rally_point\",\n        \"AP_Rally::set_rally_total\",\n        \"AP_Rally::set_rally_current\"\n      ],\n      \"store_fields\": [\n        \"_rally_point\",\n        \"_rally_total\",\n        \"_rally_current\"\n      ],\n      \"load_patterns\": [\n        \"AP_Rally::get_rally_point\\\\(\\\\)\",\n        \"AP_Rally::get_rally_total\\\\(\\\\)\",\n        \"AP_Rally::get_rally_current\\\\(\\\\)\",\n        \"_rally_point\",\n        \"_rally_total\",\n        \"_rally_current\"\n      ],\n      \"cache_field_regex\": \"_rally_point|_rally_total|_rally_current\",\n      \"usage_tokens\": [\n        \"AP_Rally\",\n        \"rally_point\",\n        \"set_rally_point\",\n        \"DO_RALLY_POINT\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_RALLY_POINT\"\n      ],\n      \"reader_modules\": [\n        \"AP_Mission\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"After AP_Rally list/current index updates, notify mission and GCS consumers so cached rally points are refreshed.\"\n    },\n    {\n      \"state\": \"servo_output\",\n      \"display_name\": \"Servo channel output and function assignment\",\n      \"store_symbols\": [\n        \"SRV_Channel::set_output_pwm\",\n        \"SRV_Channel::set_output_norm\",\n        \"SRV_Channel::set_output_scaled\",\n        \"SRV_Channel::set_function\"\n      ],\n      \"store_fields\": [\n        \"output_pwm\",\n        \"output_norm\",\n        \"output_scaled\",\n        \"function\"\n      ],\n      \"load_patterns\": [\n        \"SRV_Channel::get_output_pwm\\\\(\\\\)\",\n        \"SRV_Channel::get_output_norm\\\\(\\\\)\",\n        \"SRV_Channel::get_function\\\\(\\\\)\",\n        \"output_pwm\",\n        \"output_norm\",\n        \"function\"\n      ],\n      \"cache_field_regex\": \"output_pwm|output_norm|output_scaled|function\",\n      \"usage_tokens\": [\n        \"SRV_Channel\",\n        \"set_output_pwm\",\n        \"output_pwm\",\n        \"DO_SET_SERVO\"\n      ],\n      \"commands\": [\n        \"MAV_CMD_DO_SET_SERVO\",\n        \"MAV_CMD_DO_REPEAT_SERVO\"\n      ],\n      \"reader_modules\": [\n        \"AP_Motors\",\n        \"GCS_MAVLink\"\n      ],\n      \"handler_hint\": \"When servo output or function is changed, notify AP_Motors channel discovery and GCS telemetry so cached PWM/function state is refreshed.\"\n    }\n  ]\n}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "path_filters": [
+    "libraries/AP_Arming/*",
+    "libraries/SRV_Channel/*",
+    "libraries/AP_Motors/*",
+    "libraries/AP_Rally/*"
+  ],
+  "rejected": [
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 309,
+            "snippet": "bool AP_Arming::is_armed() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 2070,
+            "snippet": "AP_Arming::Required AP_Arming::arming_required() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 309,
+            "snippet": "bool AP_Arming::is_armed() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 317,
+            "snippet": "bool AP_Arming::is_armed_and_safety_off() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 319,
+            "snippet": "return is_armed() && hal.util->safety_switch_state() != AP_HAL::Util::SAFETY_DISARMED;"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 2156,
+            "snippet": "arm_state               : is_armed(),"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 2170,
+            "snippet": "arm_state               : is_armed(),"
+          }
+        ],
+        "reader_files": {
+          "AP_Motors": [
+            "libraries/AP_Motors/AP_Motors.h",
+            "libraries/AP_Motors/AP_Motors6DOF.cpp",
+            "libraries/AP_Motors/AP_Motors6DOF.h",
+            "libraries/AP_Motors/AP_MotorsCoax.cpp",
+            "libraries/AP_Motors/AP_MotorsCoax.h",
+            "libraries/AP_Motors/AP_MotorsHeli.cpp",
+            "libraries/AP_Motors/AP_MotorsHeli.h",
+            "libraries/AP_Motors/AP_MotorsHeli_Dual.cpp"
+          ],
+          "SRV_Channel": [
+            "libraries/SRV_Channel/SRV_Channel.cpp",
+            "libraries/SRV_Channel/SRV_Channel.h",
+            "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "libraries/SRV_Channel/SRV_Channel_config.h",
+            "libraries/SRV_Channel/SRV_Channels.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AP_Motors/AP_Motors_Class.cpp",
+            "line": 80,
+            "snippet": "_armed = arm;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1916,
+            "snippet": "bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.h",
+            "line": 105,
+            "snippet": "virtual bool arm(AP_Arming::Method method, bool do_arming_checks=true);"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.h",
+            "line": 106,
+            "snippet": "virtual bool arm_force(AP_Arming::Method method) { return arm(method, false); }"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1992,
+            "snippet": "bool AP_Arming::disarm(const AP_Arming::Method method, bool do_disarm_checks)"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.h",
+            "line": 107,
+            "snippet": "virtual bool disarm(AP_Arming::Method method, bool do_disarm_checks=true);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: AP_Arming::set_armed",
+        "store symbol not found in source: AP_Arming::set_arming_required",
+        "store field assignment not found in source: _arming_required",
+        "load pattern matched no source line: _arming_required",
+        "command not found in source: MAV_CMD_COMPONENT_ARM_DISARM"
+      ],
+      "state": "arming_state"
+    },
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 309,
+            "snippet": "bool AP_Arming::is_armed() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 317,
+            "snippet": "bool AP_Arming::is_armed_and_safety_off() const"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 319,
+            "snippet": "return is_armed() && hal.util->safety_switch_state() != AP_HAL::Util::SAFETY_DISARMED;"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 2156,
+            "snippet": "arm_state               : is_armed(),"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 2170,
+            "snippet": "arm_state               : is_armed(),"
+          }
+        ],
+        "reader_files": {
+          "AP_Arming": [
+            "libraries/AP_Arming/AP_Arming.cpp",
+            "libraries/AP_Arming/AP_Arming.h",
+            "libraries/AP_Arming/AP_Arming_config.h"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AP_Motors/AP_Motors_Class.cpp",
+            "line": 80,
+            "snippet": "_armed = arm;"
+          }
+        ],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "store symbol not found in source: AP_Motors::set_armed",
+        "load pattern matched no source line: AP_Motors::armed\\(\\)",
+        "command not found in source: MAV_CMD_COMPONENT_ARM_DISARM"
+      ],
+      "state": "motors_armed"
+    },
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 986,
+            "snippet": "if (!rally->find_nearest_rally_point(ahrs_loc, rally_loc)) {"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 34,
+            "snippet": "AP_GROUPINFO(\"TOTAL\", 0, AP_Rally, _rally_point_total_count, 0),"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 69,
+            "snippet": "bool AP_Rally::get_rally_point_with_index(uint8_t i, RallyLocation &ret) const"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 71,
+            "snippet": "if (i >= _rally_point_total_count) {"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 88,
+            "snippet": "if (!get_rally_point_with_index(i, rally_loc)) {"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.cpp",
+            "line": 106,
+            "snippet": "const uint8_t current_total = get_rally_total();"
+          },
+          {
+            "file": "libraries/AP_Rally/AP_Rally.h",
+            "line": 58,
+            "snippet": "uint8_t get_rally_total() const {"
+          }
+        ],
+        "reader_files": {
+          "AP_Mission": [
+            "libraries/AP_Mission/AP_Mission.cpp",
+            "libraries/AP_Mission/AP_Mission.h"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "store symbol not found in source: AP_Rally::set_rally_point",
+        "store symbol not found in source: AP_Rally::set_rally_total",
+        "store symbol not found in source: AP_Rally::set_rally_current",
+        "store field assignment not found in source: _rally_point",
+        "store field assignment not found in source: _rally_total",
+        "store field assignment not found in source: _rally_current",
+        "load pattern matched no source line: AP_Rally::get_rally_point\\(\\)",
+        "load pattern matched no source line: AP_Rally::get_rally_total\\(\\)",
+        "load pattern matched no source line: AP_Rally::get_rally_current\\(\\)",
+        "load pattern matched no source line: _rally_current",
+        "command not found in source: MAV_CMD_DO_RALLY_POINT"
+      ],
+      "state": "rally_point"
+    },
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 301,
+            "snippet": "SRV_Channels::set_output_pwm_trimmed(function, pwm);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 322,
+            "snippet": "if (!SRV_Channels::get_output_pwm_trimmed(function, pwm)) {"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 903,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm_out);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 904,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, pwm_out);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+            "line": 108,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, output_to_pwm(_actuator[0]));"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 256,
+            "snippet": "void SRV_Channel::set_output_norm(float value)"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 281,
+            "snippet": "float SRV_Channel::get_output_norm(void)"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.h",
+            "line": 254,
+            "snippet": "void set_output_norm(float value);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.h",
+            "line": 364,
+            "snippet": "float get_output_norm(void);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.h",
+            "line": 428,
+            "snippet": "static float get_output_norm(SRV_Channel::Function function);"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1064,
+            "snippet": "if (c == nullptr || c->get_function() <= SRV_Channel::k_none) {"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1080,
+            "snippet": "const SRV_Channel::Function ch_function = c->get_function();"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1084,
+            "snippet": "const bool disabled_ok = SRV_Channel::is_motor(ch_function) ||"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1085,
+            "snippet": "SRV_Channel::should_e_stop(ch_function) ||"
+          },
+          {
+            "file": "libraries/AP_Arming/AP_Arming.cpp",
+            "line": 1086,
+            "snippet": "(ch_function >= SRV_Channel::k_LED_neopixel1 && ch_function <= SRV_Channel::k_LED_neopixel4) ||"
+          }
+        ],
+        "reader_files": {
+          "AP_Motors": [
+            "libraries/AP_Motors/AP_Motors.h",
+            "libraries/AP_Motors/AP_Motors6DOF.cpp",
+            "libraries/AP_Motors/AP_Motors6DOF.h",
+            "libraries/AP_Motors/AP_MotorsCoax.cpp",
+            "libraries/AP_Motors/AP_MotorsCoax.h",
+            "libraries/AP_Motors/AP_MotorsHeli.cpp",
+            "libraries/AP_Motors/AP_MotorsHeli.h",
+            "libraries/AP_Motors/AP_MotorsHeli_Dual.cpp"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 244,
+            "snippet": "output_pwm = pwm_from_scaled_value(output_scaled);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 250,
+            "snippet": "output_pwm = pwm;"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 57,
+            "snippet": "output_pwm = c->get_radio_trim();"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 85,
+            "snippet": "output_pwm = radio_in;"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 90,
+            "snippet": "output_pwm = radio_in;"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 235,
+            "snippet": "output_scaled = 0.0;"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 641,
+            "snippet": "functions[function].output_scaled = value;"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channels.cpp",
+            "line": 407,
+            "snippet": "functions[slew->func].output_scaled = constrain_float(functions[slew->func].output_scaled, slew->last_scaled_output - slew->max_change, slew->last_scaled_output + slew->max_change);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 223,
+            "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(_motor_num[num]);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 300,
+            "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(chan);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_Swash.cpp",
+            "line": 320,
+            "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(chan);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMatrix_6DoF_Scripting.cpp",
+            "line": 262,
+            "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(motor_num);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 978,
+            "snippet": "SRV_Channel::Function function = SRV_Channels::get_motor_function(i);"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 903,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm_out);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 904,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, pwm_out);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+            "line": 108,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleLeft, output_to_pwm(_actuator[0]));"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+            "line": 109,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, output_to_pwm(_actuator[1]));"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsTailsitter.cpp",
+            "line": 230,
+            "snippet": "SRV_Channels::set_output_pwm(SRV_Channel::k_throttleRight, pwm);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.cpp",
+            "line": 256,
+            "snippet": "void SRV_Channel::set_output_norm(float value)"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.h",
+            "line": 254,
+            "snippet": "void set_output_norm(float value);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel.h",
+            "line": 431,
+            "snippet": "static void set_output_norm(SRV_Channel::Function function, float value);"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 795,
+            "snippet": "void SRV_Channels::set_output_norm(SRV_Channel::Function function, float value)"
+          },
+          {
+            "file": "libraries/SRV_Channel/SRV_Channel_aux.cpp",
+            "line": 803,
+            "snippet": "c.set_output_norm(value);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsHeli_RSC.cpp",
+            "line": 645,
+            "snippet": "SRV_Channels::set_output_scaled(_aux_fn, servo_out * 1000);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMatrix_6DoF_Scripting.cpp",
+            "line": 71,
+            "snippet": "SRV_Channels::set_output_scaled(SRV_Channels::get_motor_function(i), _actuator[i] * 4500);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 324,
+            "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_boost_throttle, throttle * 1000);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 326,
+            "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_boost_throttle, 0);"
+          },
+          {
+            "file": "libraries/AP_Motors/AP_MotorsMulticopter.cpp",
+            "line": 333,
+            "snippet": "SRV_Channels::set_output_scaled(SRV_Channel::k_roll_out, _roll_in_ff * 4500);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: SRV_Channel::set_function",
+        "store field assignment not found in source: output_norm",
+        "load pattern matched no source line: SRV_Channel::get_output_pwm\\(\\)",
+        "load pattern matched no source line: SRV_Channel::get_output_norm\\(\\)",
+        "load pattern matched no source line: SRV_Channel::get_function\\(\\)",
+        "command not found in source: MAV_CMD_DO_SET_SERVO",
+        "command not found in source: MAV_CMD_DO_REPEAT_SERVO"
+      ],
+      "state": "servo_output"
+    }
+  ],
+  "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+}

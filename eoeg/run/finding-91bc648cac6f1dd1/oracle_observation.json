@@ -1,15 +1,81 @@
 {
   "oracle_observed": {
+    "armed": true,
     "breach_location": "outside_new_home_inside_old_home",
     "fence_action_triggered": true,
     "fence_breach": true,
+    "home_ready": true,
     "infra_status": "ok",
+    "mode_after_relocation": 6,
     "observed_fence_home": "new_home",
-    "observed_new_home_distance_m": 0.4,
-    "observed_test_point_distance_to_new_home_m": 150.0
+    "observed_new_home_distance_m": 0.0,
+    "observed_test_point_distance_to_new_home_m": 142.53,
+    "observed_test_point_distance_to_old_home_m": 42.52,
+    "reached_test_point": true,
+    "set_home_ack": 0,
+    "takeoff_alt_m": 9.233
   },
   "scenario": {
+    "deterministic": true,
+    "geometry": {
+      "dist_test_to_new_home_m": 150.0,
+      "dist_test_to_old_home_m": 50.0,
+      "new_home": [
+        100.0,
+        0.0
+      ],
+      "new_home_lat": -35.363261,
+      "new_home_lon": 149.1663316,
+      "old_home": [
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "lat": -35.363261,
+        "lon": 149.16523
+      },
+      "test_point": [
+        -50.0,
+        0.0
+      ],
+      "test_point_lat": -35.363261,
+      "test_point_lon": 149.1646792
+    },
     "mode": "home_boundary_breach",
+    "oracle_rules": [
+      {
+        "description": "Fence logic reports the test point (inside old fence, outside new-home fence) as a breach after home relocation.",
+        "expr": "observed.breach_location == 'outside_new_home_inside_old_home'",
+        "field": "breach_location",
+        "id": "R1_fence_breach_observed",
+        "op": "eq",
+        "value": "outside_new_home_inside_old_home"
+      },
+      {
+        "description": "Configured fence action/failsafe was triggered.",
+        "expr": "observed.fence_action_triggered == True",
+        "field": "fence_action_triggered",
+        "id": "R2_fence_action_triggered",
+        "op": "eq",
+        "value": true
+      },
+      {
+        "description": "Home was relocated to the commanded new position.",
+        "expr": "observed.observed_new_home_distance_m <= 2.0",
+        "field": "observed_new_home_distance_m",
+        "id": "R3_home_relocated",
+        "op": "le",
+        "value": 2.0
+      },
+      {
+        "description": "Test point lies outside the new-home fence radius, proving the observed breach is caused by the home relocation.",
+        "expr": "observed.observed_test_point_distance_to_new_home_m >= 62.0",
+        "field": "observed_test_point_distance_to_new_home_m",
+        "id": "R4_test_point_outside_new_home",
+        "op": "ge",
+        "value": 62.0
+      }
+    ],
     "params": {
       "altitude_m": 30.0,
       "fence_action": 1,
@@ -20,6 +86,7 @@
       "position_tolerance_m": 2.0,
       "test_point_east_m": -50.0,
       "test_point_north_m": 0.0
-    }
+    },
+    "timeout_s": 120.0
   }
 }

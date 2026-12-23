@@ -71,3 +71,40 @@ def test_ablation_disable_A_bypasses_gate(tmp_path, mini_repo, base_cfg):
     assert bypass.status == "finding_with_evidence"
     assert bypass.sufficiency_bypassed is True
     assert "disable_A=True" in bypass.detail
+
+ARMING_SOURCE = """\
+bool AP_Arming_Rover::arming_checks()
+{
+    rover.g2.smart_rtl.set_home(true);
+    AP_Notify::events.arming_failed = true;
+    return true;
+}
+"""
+
+
+def test_notification_scan_ignores_ap_notify_bus(tmp_path, mini_repo, base_cfg):
+    import json
+
+    from eoeg import knowledge
+
+    compiled = knowledge.compile_patterns(
+        base_cfg["evidence"]["notification_patterns"]
+    )
+    assert not any(
+        p.search("AP_Notify::events.arming_failed = true;") for p in compiled
+    )
+    assert any(p.search("fence.notify_home_changed();") for p in compiled)
+
+    # A broadened write path reaches the arming module too; its AP_Notify bus
+    # write must not be mistaken for an AC_Fence invalidation.
+    extra = mini_repo / "Rover/AP_Arming_Rover.cpp"
+    extra.parent.mkdir(parents=True, exist_ok=True)
+    extra.write_text(ARMING_SOURCE, encoding="utf-8")
+
+    info, audit_path, _, _ = _audit(tmp_path, mini_repo, base_cfg)
+    assert info["statuses"]["finding_with_evidence"] == 1
+    finding = json.loads(audit_path.read_text().splitlines()[0])
+    clauses = {c["clause_id"]: c for c in finding["clauses"]}
+    assert clauses["C3_no_notification_on_change"]["status"] == "kept"
+    neg = finding["metadata"]["negative_records"]
+    assert neg and neg[0]["direction"] == "negative"

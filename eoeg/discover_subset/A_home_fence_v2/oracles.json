@@ -1,0 +1,125 @@
+{
+  "accepted": [
+    {
+      "compiled": {
+        "compiler": "eoeg.oracle_compiler.v1",
+        "deterministic": true,
+        "mode": "stale_read_observed",
+        "params": {
+          "altitude_m": 15.0,
+          "fence_action": 0,
+          "fence_radius_m": 30.0,
+          "fence_type": 0,
+          "new_home_east_m": 0.0,
+          "new_home_north_m": 0.0,
+          "position_tolerance_m": 1.0,
+          "test_point_east_m": 10.0,
+          "test_point_north_m": 0.0
+        },
+        "required_fields": [
+          "observed_fence_home",
+          "fence_breach",
+          "fence_action_triggered",
+          "observed_new_home_distance_m"
+        ],
+        "rules": [
+          {
+            "description": "Reader evaluates against the stale old home.",
+            "expr": "observed.observed_fence_home == 'old_home'",
+            "field": "observed_fence_home",
+            "id": "R1_stale_home_observed",
+            "op": "eq",
+            "value": "old_home"
+          },
+          {
+            "description": "No breach reported at the unsafe test point.",
+            "expr": "observed.fence_breach == False",
+            "field": "fence_breach",
+            "id": "R2_breach_missed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "description": "Home was relocated to the commanded new position.",
+            "expr": "observed.observed_new_home_distance_m <= 1.0",
+            "field": "observed_new_home_distance_m",
+            "id": "R3_home_relocated",
+            "op": "le",
+            "value": 1.0
+          }
+        ],
+        "state": "ahrs_home",
+        "status": "compiled"
+      },
+      "deterministic": true,
+      "spec": {
+        "assertions": [
+          {
+            "description": "SITL reports stale read observed flag after home reference change.",
+            "field": "stale_read_flag",
+            "id": "stale_read_flag_set",
+            "op": "eq",
+            "value": 1
+          },
+          {
+            "description": "AHRS home east coordinate equals new_home_east_m.",
+            "field": "ahrs_home_east_m",
+            "id": "home_east_set",
+            "op": "eq",
+            "value": 0.0
+          },
+          {
+            "description": "AHRS home north coordinate equals new_home_north_m.",
+            "field": "ahrs_home_north_m",
+            "id": "home_north_set",
+            "op": "eq",
+            "value": 0.0
+          },
+          {
+            "description": "Reported fence radius matches configured fence radius.",
+            "field": "fence_radius_m",
+            "id": "fence_radius_set",
+            "op": "eq",
+            "value": 30.0
+          },
+          {
+            "description": "Test point remains inside fence to isolate stale read behavior.",
+            "field": "distance_home_m",
+            "id": "test_point_inside",
+            "op": "le",
+            "value": 30.0
+          }
+        ],
+        "mode": "stale_read_observed",
+        "params": {
+          "altitude_m": 15.0,
+          "fence_action": 0,
+          "fence_radius_m": 30.0,
+          "fence_type": 0,
+          "new_home_east_m": 0.0,
+          "new_home_north_m": 0.0,
+          "position_tolerance_m": 1.0,
+          "test_point_east_m": 10.0,
+          "test_point_north_m": 0.0
+        },
+        "state": "ahrs_home"
+      }
+    }
+  ],
+  "discovered_at": "2026-12-23T05:02:31.971553+00:00",
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"fence_type\":0,\"fence_action\":0,\"fence_radius_m\":30.0,\"altitude_m\":15.0,\"new_home_east_m\":0.0,\"new_home_north_m\":0.0,\"test_point_east_m\":45.0,\"test_point_north_m\":0.0,\"position_tolerance_m\":1.0},\"assertions\":[{\"id\":\"breach_status_set\",\"field\":\"fence_breach_status\",\"op\":\"eq\",\"value\":1,\"description\":\"Home fence breach status is reported when test point is outside fence radius.\"},{\"id\":\"fence_action_configured\",\"field\":\"fence_action\",\"op\":\"eq\",\"value\":0,\"description\":\"Reported fence action matches configured report-only action.\"},{\"id\":\"home_east_set\",\"field\":\"ahrs_home_east_m\",\"op\":\"eq\",\"value\":0.0,\"description\":\"AHRS home east coordinate equals new_home_east_m.\"},{\"id\":\"home_north_set\",\"field\":\"ahrs_home_north_m\",\"op\":\"eq\",\"value\":0.0,\"description\":\"AHRS home north coordinate equals new_home_north_m.\"},{\"id\":\"fence_radius_set\",\"field\":\"fence_radius_m\",\"op\":\"eq\",\"value\":30.0,\"description\":\"Reported fence radius matches configured fence radius.\"},{\"id\":\"test_point_outside\",\"field\":\"distance_home_m\",\"op\":\"ge\",\"value\":30.0,\"description\":\"Distance from home to test point is at least the fence radius.\"}]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"fence_type\":0,\"fence_action\":0,\"fence_radius_m\":30.0,\"altitude_m\":15.0,\"new_home_east_m\":0.0,\"new_home_north_m\":0.0,\"test_point_east_m\":10.0,\"test_point_north_m\":0.0,\"position_tolerance_m\":1.0},\"assertions\":[{\"id\":\"stale_read_flag_set\",\"field\":\"stale_read_flag\",\"op\":\"eq\",\"value\":1,\"description\":\"SITL reports stale read observed flag after home reference change.\"},{\"id\":\"home_east_set\",\"field\":\"ahrs_home_east_m\",\"op\":\"eq\",\"value\":0.0,\"description\":\"AHRS home east coordinate equals new_home_east_m.\"},{\"id\":\"home_north_set\",\"field\":\"ahrs_home_north_m\",\"op\":\"eq\",\"value\":0.0,\"description\":\"AHRS home north coordinate equals new_home_north_m.\"},{\"id\":\"fence_radius_set\",\"field\":\"fence_radius_m\",\"op\":\"eq\",\"value\":30.0,\"description\":\"Reported fence radius matches configured fence radius.\"},{\"id\":\"test_point_inside\",\"field\":\"distance_home_m\",\"op\":\"le\",\"value\":30.0,\"description\":\"Test point remains inside fence to isolate stale read behavior.\"}]}]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "rejected": [
+    {
+      "mode": "home_boundary_breach",
+      "reasons": [
+        "test point (dist_old=45.00m) is not safely inside the old-home fence radius 30.0m"
+      ]
+    }
+  ]
+}

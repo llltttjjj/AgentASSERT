@@ -1,0 +1,88 @@
+{
+  "accepted": [
+    {
+      "compiled": {
+        "compiler": "eoeg.oracle_compiler.generic.v1",
+        "deterministic": true,
+        "drafted": true,
+        "mode": "low_battery_rtl",
+        "params": {
+          "low_battery_threshold_pct": 20,
+          "minimum_duration_s": 5
+        },
+        "required_fields": [
+          "battery_remaining_pct",
+          "flight_mode"
+        ],
+        "rules": [
+          {
+            "description": "Battery remaining percentage is below the configured low-battery threshold.",
+            "expr": "observed.battery_remaining_pct < 20",
+            "field": "battery_remaining_pct",
+            "id": "battery_below_threshold",
+            "op": "lt",
+            "value": 20
+          },
+          {
+            "description": "Vehicle flight mode is RTL as an autonomous low-battery response.",
+            "expr": "observed.flight_mode == 'RTL'",
+            "field": "flight_mode",
+            "id": "flight_mode_is_rtl",
+            "op": "eq",
+            "value": "RTL"
+          }
+        ],
+        "state": "ahrs_home",
+        "status": "compiled"
+      },
+      "deterministic": true,
+      "spec": {
+        "assertions": [
+          {
+            "description": "Battery remaining percentage is below the configured low-battery threshold.",
+            "field": "battery_remaining_pct",
+            "id": "battery_below_threshold",
+            "op": "lt",
+            "value": 20
+          },
+          {
+            "description": "Vehicle flight mode is RTL as an autonomous low-battery response.",
+            "field": "flight_mode",
+            "id": "flight_mode_is_rtl",
+            "op": "eq",
+            "value": "RTL"
+          }
+        ],
+        "drafted": true,
+        "mode": "low_battery_rtl",
+        "params": {
+          "low_battery_threshold_pct": 20,
+          "minimum_duration_s": 5
+        },
+        "state": "ahrs_home"
+      }
+    }
+  ],
+  "discovered_at": "2026-12-23T04:56:27.226017+00:00",
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"oracles\":[{\"state\":\"ahrs_home\",\"mode\":\"home_boundary_breach\",\"params\":{\"boundary_radius_m\":100,\"min_breach_time_s\":2},\"assertions\":[{\"id\":\"fence_status_breached\",\"field\":\"fence_breach_status\",\"op\":\"eq\",\"value\":1,\"description\":\"Fence status telemetry indicates a boundary breach.\"},{\"id\":\"distance_home_exceeds_radius\",\"field\":\"distance_home_m\",\"op\":\"gt\",\"value\":100,\"description\":\"Telemetry distance from home exceeds the configured boundary radius.\"},{\"id\":\"breach_time_sufficient\",\"field\":\"fence_breach_time_s\",\"op\":\"ge\",\"value\":2,\"description\":\"Boundary breach persists for at least the configured minimum breach time.\"}]},{\"state\":\"ahrs_home\",\"mode\":\"stale_read_observed\",\"params\":{\"sensor_name\":\"gps\",\"stale_threshold_ms\":500,\"min_stale_duration_ms\":200},\"assertions\":[{\"id\":\"gps_update_age_exceeds_threshold\",\"field\":\"gps_last_update_age_ms\",\"op\":\"gt\",\"value\":500,\"description\":\"GPS telemetry update age exceeds the configured stale-read threshold.\"}]},{\"state\":\"ahrs_home\",\"mode\":\"low_battery_rtl\",\"drafted\":true,\"params\":{\"low_battery_threshold_pct\":20,\"minimum_duration_s\":5},\"assertions\":[{\"id\":\"battery_below_threshold\",\"field\":\"battery_remaining_pct\",\"op\":\"lt\",\"value\":20,\"description\":\"Battery remaining percentage is below the configured low-battery threshold.\"},{\"id\":\"flight_mode_is_rtl\",\"field\":\"flight_mode\",\"op\":\"eq\",\"value\":\"RTL\",\"description\":\"Vehicle flight mode is RTL as an autonomous low-battery response.\"}]}]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "rejected": [
+    {
+      "mode": "home_boundary_breach",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    },
+    {
+      "mode": "stale_read_observed",
+      "reasons": [
+        "missing oracle parameter: fence_type"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,767 @@
+{
+  "accepted": [],
+  "discovered_at": "2026-12-23T05:01:41.818600+00:00",
+  "inventory_files": 57,
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"states\":[{\"state\":\"ahrs_origin\",\"display_name\":\"AHRS EKF Origin\",\"store_symbols\":[\"set_origin\",\"set_ekf_origin\"],\"store_fields\":[\"_origin\",\"_ekf_origin\"],\"load_patterns\":[\"get_origin\\\\(\\\\)\",\"get_ekf_origin\\\\(\\\\)\",\"_origin\",\"_ekf_origin\"],\"cache_field_regex\":\"_origin\\\\b|_ekf_origin\\\\b\",\"usage_tokens\":[\"origin\",\"ahrs\",\"ekf\"],\"commands\":[\"MAV_CMD_DO_SET_ORIGIN\"],\"reader_modules\":[\"AP_AHRS\",\"AP_AHRS_NavEKF2\",\"AP_AHRS_NavEKF3\",\"ArduCopter\"],\"handler_hint\":\"MAV_CMD_DO_SET_ORIGIN handler should notify AHRS consumers after changing origin\"},{\"state\":\"fence_enabled\",\"display_name\":\"Fence Enable State\",\"store_symbols\":[\"enable\",\"disable\",\"set_enabled_fences\"],\"store_fields\":[\"_enabled\",\"_enabled_fences\"],\"load_patterns\":[\"enabled\\\\(\\\\)\",\"get_enabled_fences\\\\(\\\\)\",\"_enabled\",\"_enabled_fences\"],\"cache_field_regex\":\"_enabled\\\\b|_enabled_fences\\\\b\",\"usage_tokens\":[\"fence\",\"enabled\",\"enable\"],\"commands\":[\"MAV_CMD_DO_FENCE_ENABLE\"],\"reader_modules\":[\"AC_Fence\",\"ArduCopter\",\"GCS_Fence\"],\"handler_hint\":\"MAV_CMD_DO_FENCE_ENABLE handler should notify AC_Fence and GCS after changing fence enable\"},{\"state\":\"fence_breach\",\"display_name\":\"Fence Breach State\",\"store_symbols\":[\"check\",\"record_breach\",\"clear_breach\"],\"store_fields\":[\"_breached\",\"_breach_type\",\"_breach_count\",\"_breach_time\"],\"load_patterns\":[\"get_breaches\\\\(\\\\)\",\"get_breach_time\\\\(\\\\)\",\"get_breach_type\\\\(\\\\)\",\"_breached\",\"_breach_count\",\"_breach_time\"],\"cache_field_regex\":\"_breached\\\\b|_breach_type\\\\b|_breach_count\\\\b|_breach_time\\\\b\",\"usage_tokens\":[\"fence\",\"breach\"],\"commands\":[],\"reader_modules\":[\"AC_Fence\",\"ArduCopter\",\"GCS_Common\"],\"handler_hint\":\"Fence breach state should notify or wake GCS and vehicle consumers after record_breach\"},{\"state\":\"fence_item_count\",\"display_name\":\"Fence Item Count\",\"store_symbols\":[\"append_item\",\"complete_item\",\"truncate\",\"update_complete\",\"load_from_eeprom\",\"write_fence_to_eeprom\"],\"store_fields\":[\"_item_count\",\"_eeprom_item_count\"],\"load_patterns\":[\"item_count\\\\(\\\\)\",\"get_number_of_stored_items\\\\(\\\\)\",\"_item_count\",\"_eeprom_item_count\"],\"cache_field_regex\":\"_item_count\\\\b|_eeprom_item_count\\\\b\",\"usage_tokens\":[\"fence\",\"item_count\",\"poly_fence\"],\"commands\":[\"MAV_CMD_NAV_FENCE_POINT\",\"MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION\",\"MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION\",\"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION\",\"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION\",\"MAV_CMD_NAV_FENCE_RETURN_POINT\"],\"reader_modules\":[\"AC_Fence\",\"AC_PolyFence_loader\",\"GCS_Fence\",\"ArduCopter\"],\"handler_hint\":\"Fence item upload or truncation should notify AC_Fence/PolyFence_loader and GCS\"}]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "path_filters": [
+    "libraries/AC_Fence/*",
+    "libraries/AP_AHRS/*",
+    "libraries/GCS_MAVLink/*",
+    "ArduCopter/commands.cpp"
+  ],
+  "rejected": [
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "ArduCopter/commands.cpp",
+            "line": 26,
+            "snippet": "Location ekf_origin;"
+          },
+          {
+            "file": "ArduCopter/commands.cpp",
+            "line": 27,
+            "snippet": "if (ahrs.get_location(temp_loc) && ahrs.get_origin(ekf_origin)) {"
+          },
+          {
+            "file": "ArduCopter/commands.cpp",
+            "line": 28,
+            "snippet": "temp_loc.copy_alt_from(ekf_origin);"
+          },
+          {
+            "file": "ArduCopter/commands.cpp",
+            "line": 61,
+            "snippet": "if (!ahrs.has_origin()) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 674,
+            "snippet": "if (!ahrs.get_relative_position_D_origin_float(alt)) {"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 548,
+            "snippet": "MAV_RESULT set_ekf_origin(const Location& loc);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 3936,
+            "snippet": "MAV_RESULT GCS_MAVLINK::set_ekf_origin(const Location& loc)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 3989,
+            "snippet": "set_ekf_origin(ekf_origin);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 4890,
+            "snippet": "return set_ekf_origin(global_origin);"
+          }
+        ],
+        "reader_files": {
+          "AP_AHRS": [
+            "libraries/AP_AHRS/AP_AHRS.cpp",
+            "libraries/AP_AHRS/AP_AHRS.h",
+            "libraries/AP_AHRS/AP_AHRS_Backend.cpp",
+            "libraries/AP_AHRS/AP_AHRS_Backend.h",
+            "libraries/AP_AHRS/AP_AHRS_DCM.cpp",
+            "libraries/AP_AHRS/AP_AHRS_DCM.h",
+            "libraries/AP_AHRS/AP_AHRS_External.cpp",
+            "libraries/AP_AHRS/AP_AHRS_External.h"
+          ],
+          "AP_AHRS_NavEKF2": [
+            "libraries/AP_AHRS/AP_AHRS_NavEKF2.cpp",
+            "libraries/AP_AHRS/AP_AHRS_NavEKF2.h"
+          ],
+          "AP_AHRS_NavEKF3": [
+            "libraries/AP_AHRS/AP_AHRS_NavEKF3.cpp",
+            "libraries/AP_AHRS/AP_AHRS_NavEKF3.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AP_AHRS/AP_AHRS.cpp",
+            "line": 528,
+            "snippet": "dest_backend_and_estimates.backend.set_origin(new_origin);"
+          },
+          {
+            "file": "libraries/AP_AHRS/AP_AHRS.cpp",
+            "line": 895,
+            "snippet": "bool AP_AHRS::set_origin(const Location &loc)"
+          },
+          {
+            "file": "libraries/AP_AHRS/AP_AHRS.cpp",
+            "line": 905,
+            "snippet": "backend.set_origin(loc);"
+          },
+          {
+            "file": "libraries/AP_AHRS/AP_AHRS.cpp",
+            "line": 908,
+            "snippet": "return active_backend->set_origin(loc);"
+          },
+          {
+            "file": "libraries/AP_AHRS/AP_AHRS.cpp",
+            "line": 953,
+            "snippet": "if (set_origin(loc)) {"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS.h",
+            "line": 548,
+            "snippet": "MAV_RESULT set_ekf_origin(const Location& loc);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 3936,
+            "snippet": "MAV_RESULT GCS_MAVLINK::set_ekf_origin(const Location& loc)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 3989,
+            "snippet": "set_ekf_origin(ekf_origin);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 4890,
+            "snippet": "return set_ekf_origin(global_origin);"
+          }
+        ]
+      },
+      "reasons": [
+        "store field assignment not found in source: _origin",
+        "store field assignment not found in source: _ekf_origin",
+        "load pattern matched no source line: get_origin\\(\\)",
+        "load pattern matched no source line: get_ekf_origin\\(\\)",
+        "command not found in source: MAV_CMD_DO_SET_ORIGIN"
+      ],
+      "state": "ahrs_origin"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 5811,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 413,
+            "snippet": "if (auto_enabled() != AC_Fence::AutoEnable::ONLY_WHEN_ARMED) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 430,
+            "snippet": "if (auto_enabled() != AC_Fence::AutoEnable::ONLY_WHEN_ARMED) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 443,
+            "snippet": "if (auto_enabled() != AutoEnable::ENABLE_ON_AUTO_TAKEOFF &&"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 444,
+            "snippet": "auto_enabled() != AutoEnable::ENABLE_DISABLE_FLOOR_ONLY) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 459,
+            "snippet": "switch (auto_enabled()) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 299,
+            "snippet": "if (get_enabled_fences() && last_msg_count++ % 10 == 0) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 300,
+            "snippet": "print_fence_message(\"active\", get_enabled_fences());"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 487,
+            "snippet": "uint8_t AC_Fence::get_enabled_fences() const"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 718,
+            "snippet": "if (!(get_enabled_fences() & AC_FENCE_TYPE_ALT_MAX)) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 780,
+            "snippet": "if (!(get_enabled_fences() & AC_FENCE_TYPE_ALT_MIN)) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 58,
+            "snippet": "AP_GROUPINFO(\"ENABLE\", 0, AC_Fence, _enabled, 0),"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 144,
+            "snippet": "AP_GROUPINFO_FRAME(\"AUTOENABLE\", 10, AC_Fence, _auto_enabled, static_cast<uint8_t>(AutoEnable::ALWAYS_DISABLED), AP_PARAM_FRAME_PLANE | AP_PARAM_FRAME_COPTER | AP_PARAM_FRAME_TRICOPTER | AP_PARAM_FRAM"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 197,
+            "snippet": "if (_enabled) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 198,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 260,
+            "snippet": "if (_enabled != _last_enabled || _auto_enabled != _last_auto_enabled) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 198,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 266,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 271,
+            "snippet": "_enabled_fences = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 294,
+            "snippet": "_enabled_fences &= ~removed;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 295,
+            "snippet": "_enabled_fences |= added & enforcing;"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_Fence": [
+            "libraries/GCS_MAVLink/GCS_Fence.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 198,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 266,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 271,
+            "snippet": "_enabled_fences = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 382,
+            "snippet": "_enabled_fences = enabled_fences;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 309,
+            "snippet": "uint8_t AC_Fence::enable(bool value, uint8_t fence_types, bool update_auto_enable)"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 400,
+            "snippet": "enable(true, AC_FENCE_TYPE_ALT_MIN);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 405,
+            "snippet": "enable(false, AC_FENCE_TYPE_ALT_MIN);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 421,
+            "snippet": "const uint8_t fences = enable(true, AC_FENCE_ARMING_FENCES, false);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 434,
+            "snippet": "const uint8_t fences = enable(false, AC_FENCE_ALL_FENCES, false);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: disable",
+        "store symbol not found in source: set_enabled_fences",
+        "store field assignment not found in source: _enabled"
+      ],
+      "state": "fence_enabled"
+    },
+    {
+      "evidence": {
+        "command_hits": [],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 301,
+            "snippet": "print_fence_message(\"breached\", get_breaches());"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1287,
+            "snippet": "if (get_breaches() != 0) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 137,
+            "snippet": "uint8_t get_breaches() const { return _breached_fences; }"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Fence.cpp",
+            "line": 56,
+            "snippet": "const uint8_t breaches = fence->get_breaches();"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Fence.cpp",
+            "line": 82,
+            "snippet": "static_cast<int8_t>(fence->get_breaches() != 0),"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 140,
+            "snippet": "uint32_t get_breach_time() const { return _breach_time; }"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Fence.cpp",
+            "line": 85,
+            "snippet": "fence->get_breach_time(),"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 602,
+            "snippet": "auto breached_fences = _breached_fences;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 618,
+            "snippet": "AC_Fence::get_fence_names(_breached_fences, e);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 744,
+            "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MAX) ||"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 766,
+            "snippet": "if ((_breached_fences & AC_FENCE_TYPE_ALT_MAX) != 0) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 802,
+            "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MIN) ||"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1130,
+            "snippet": "if (_breach_count < 65500) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1131,
+            "snippet": "_breach_count++;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 143,
+            "snippet": "uint16_t get_breach_count() const { return _breach_count; }"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 364,
+            "snippet": "uint16_t        _breach_count;          // number of times we have breached the fence"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Fence.cpp",
+            "line": 83,
+            "snippet": "fence->get_breach_count(),"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1120,
+            "snippet": "_breach_time = now;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1156,
+            "snippet": "_margin_breach_time = now;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 140,
+            "snippet": "uint32_t get_breach_time() const { return _breach_time; }"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_Common": [
+            "libraries/GCS_MAVLink/GCS_Common.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1120,
+            "snippet": "_breach_time = now;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 955,
+            "snippet": "uint8_t AC_Fence::check(bool disable_auto_fences)"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1385,
+            "snippet": "uint8_t AC_Fence::check(bool disable_auto_fences) { return 0; }"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.h",
+            "line": 131,
+            "snippet": "uint8_t check(bool disable_auto_fence = false);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 748,
+            "snippet": "record_breach(AC_FENCE_TYPE_ALT_MAX);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 806,
+            "snippet": "record_breach(AC_FENCE_TYPE_ALT_MIN);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 880,
+            "snippet": "record_breach(AC_FENCE_TYPE_POLYGON);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 931,
+            "snippet": "record_breach(AC_FENCE_TYPE_CIRCLE);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 1115,
+            "snippet": "void AC_Fence::record_breach(uint8_t fence_type)"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 385,
+            "snippet": "clear_breach(fences_to_change);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 767,
+            "snippet": "clear_breach(AC_FENCE_TYPE_ALT_MAX);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 825,
+            "snippet": "clear_breach(AC_FENCE_TYPE_ALT_MIN);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 872,
+            "snippet": "clear_breach(AC_FENCE_TYPE_POLYGON);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 891,
+            "snippet": "clear_breach(AC_FENCE_TYPE_POLYGON);"
+          }
+        ]
+      },
+      "reasons": [
+        "commands is empty",
+        "store field assignment not found in source: _breached",
+        "store field assignment not found in source: _breach_type",
+        "store field assignment not found in source: _breach_count",
+        "load pattern matched no source line: get_breach_type\\(\\)"
+      ],
+      "state": "fence_breach"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 52,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 142,
+            "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 48,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 138,
+            "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 33,
+            "snippet": "MAV_CMD ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION; // initialised to avoid compiler warning"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 37,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 121,
+            "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 138,
+            "snippet": "item_count(),"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 167,
+            "snippet": "item_count(),"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 247,
+            "snippet": "if ((unsigned)packet.start_index > item_count() ||"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 248,
+            "snippet": "(unsigned)packet.end_index > item_count() ||"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 286,
+            "snippet": "const uint16_t _item_count = item_count();"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 70,
+            "snippet": "if (seq > _eeprom_item_count) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 800,
+            "snippet": "_eeprom_item_count = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 919,
+            "snippet": "_eeprom_item_count += vertex_count;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 930,
+            "snippet": "_eeprom_item_count++;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 938,
+            "snippet": "_eeprom_item_count = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 70,
+            "snippet": "if (seq > _eeprom_item_count) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 800,
+            "snippet": "_eeprom_item_count = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 919,
+            "snippet": "_eeprom_item_count += vertex_count;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 930,
+            "snippet": "_eeprom_item_count++;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 938,
+            "snippet": "_eeprom_item_count = 0;"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "AC_PolyFence_loader": [
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_Fence": [
+            "libraries/GCS_MAVLink/GCS_Fence.cpp"
+          ]
+        },
+        "store_field_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 286,
+            "snippet": "const uint16_t _item_count = item_count();"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 256,
+            "snippet": "const uint16_t _item_count = _fence.polyfence().num_stored_items();"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 800,
+            "snippet": "_eeprom_item_count = 0;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 938,
+            "snippet": "_eeprom_item_count = 0;"
+          }
+        ],
+        "store_symbol_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 294,
+            "snippet": "result = append_item(cmd);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.h",
+            "line": 127,
+            "snippet": "virtual MAV_MISSION_RESULT append_item(const mavlink_mission_item_int_t &mission_item_int) = 0;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 178,
+            "snippet": "MAV_MISSION_RESULT MissionItemProtocol_Fence::append_item(const mavlink_mission_item_int_t &mission_item_int)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.h",
+            "line": 43,
+            "snippet": "MAV_MISSION_RESULT append_item(const mavlink_mission_item_int_t&) override WARN_IF_UNUSED;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Rally.cpp",
+            "line": 31,
+            "snippet": "MAV_MISSION_RESULT MissionItemProtocol_Rally::append_item(const mavlink_mission_item_int_t &cmd)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.cpp",
+            "line": 104,
+            "snippet": "truncate(packet);"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol.h",
+            "line": 86,
+            "snippet": "virtual void truncate(const mavlink_mission_count_t &packet) = 0;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 223,
+            "snippet": "void MissionItemProtocol_Fence::truncate(const mavlink_mission_count_t &packet)"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.h",
+            "line": 18,
+            "snippet": "void truncate(const mavlink_mission_count_t &packet) override;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Rally.cpp",
+            "line": 54,
+            "snippet": "rally.truncate(0);"
+          }
+        ]
+      },
+      "reasons": [
+        "store symbol not found in source: complete_item",
+        "store symbol not found in source: update_complete",
+        "store symbol not found in source: load_from_eeprom",
+        "store symbol not found in source: write_fence_to_eeprom",
+        "load pattern matched no source line: get_number_of_stored_items\\(\\)",
+        "command not found in source: MAV_CMD_NAV_FENCE_POINT"
+      ],
+      "state": "fence_item_count"
+    }
+  ],
+  "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+}

@@ -1,0 +1,340 @@
+{
+  "accepted": [],
+  "discovered_at": "2026-12-23T04:51:02.061934+00:00",
+  "inventory_files": 57,
+  "llm": {
+    "error": "",
+    "model": "deepseek-v4-pro",
+    "text": "{\"states\": [\n  {\n    \"state\": \"fence_enabled\",\n    \"display_name\": \"Fence enable state\",\n    \"store_symbols\": [\n      \"AC_Fence::enable(bool)\",\n      \"AC_Fence::disable()\",\n      \"GCS_MAVLINK::handle_command_do_fence_enable(const mavlink_command_int_t&)\"\n    ],\n    \"store_fields\": [\n      \"AC_Fence::_enabled\"\n    ],\n    \"load_patterns\": [\n      \"AC_Fence::get_enabled\\\\(\\\\)\",\n      \"AC_Fence::check_fence\\\\(\\\\)\",\n      \"_enabled\"\n    ],\n    \"cache_field_regex\": \"_enabled\",\n    \"usage_tokens\": [\"fence\", \"enabled\", \"fence_enable\"],\n    \"commands\": [\"MAV_CMD_DO_FENCE_ENABLE\"],\n    \"reader_modules\": [\"ArduCopter\", \"GCS_MAVLink\", \"AC_Fence\"],\n    \"handler_hint\": \"MAV_CMD_DO_FENCE_ENABLE toggles AC_Fence::_enabled; ArduCopter failsafe and GCS fence status consumers must re-read after command handling.\"\n  },\n  {\n    \"state\": \"fence_breach\",\n    \"display_name\": \"Fence breach status\",\n    \"store_symbols\": [\n      \"AC_Fence::check_fence()\",\n      \"AC_Fence::clear_breach()\"\n    ],\n    \"store_fields\": [\n      \"AC_Fence::_breached\",\n      \"AC_Fence::_breach_count\",\n      \"AC_Fence::_breach_time\",\n      \"AC_Fence::_breach_distance\",\n      \"AC_Fence::_breach_sector\"\n    ],\n    \"load_patterns\": [\n      \"AC_Fence::get_breaches\\\\(\\\\)\",\n      \"AC_Fence::get_breach_distance\\\\(\\\\)\",\n      \"AC_Fence::get_breach_sector\\\\(\\\\)\",\n      \"_breached\"\n    ],\n    \"cache_field_regex\": \"_breached|_breach_count|_breach_time|_breach_distance|_breach_sector\",\n    \"usage_tokens\": [\"fence\", \"breach\", \"breached\"],\n    \"commands\": [\"MAV_CMD_DO_FENCE_ENABLE\"],\n    \"reader_modules\": [\"ArduCopter\", \"GCS_MAVLink\", \"AC_Fence\"],\n    \"handler_hint\": \"AC_Fence::check_fence updates _breached status; fence disable or enable may clear breach, so GCS and Copter readers need freshened fence state.\"\n  },\n  {\n    \"state\": \"fence_polygon_items\",\n    \"display_name\": \"Fence polygon item storage\",\n    \"store_symbols\": [\n      \"AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)\",\n      \"AC_PolyFence_loader::load_polygon_from_file(const char*)\",\n      \"AC_PolyFence_loader::clear()\",\n      \"MissionItemProtocol_Fence::append_item(const mavlink_mission_item_int_t&)\"\n    ],\n    \"store_fields\": [\n      \"AC_PolyFence_loader::_points\",\n      \"AC_PolyFence_loader::_point_counts\",\n      \"AC_PolyFence_loader::_num_polys\",\n      \"AC_PolyFence_loader::_total_fence_count\",\n      \"AC_PolyFence_loader::_loaded\"\n    ],\n    \"load_patterns\": [\n      \"AC_PolyFence_loader::get_num_polys\\\\(\\\\)\",\n      \"AC_PolyFence_loader::get_num_points\\\\(\\\\)\",\n      \"AC_PolyFence_loader::check_inclusion\\\\(\\\\)\",\n      \"AC_PolyFence_loader::get_loaded\\\\(\\\\)\"\n    ],\n    \"cache_field_regex\": \"_points|_point_counts|_num_polys|_total_fence_count|_loaded\",\n    \"usage_tokens\": [\"fence\", \"polygon\", \"polyfence\", \"fence_item\"],\n    \"commands\": [\n      \"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION\",\n      \"MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION\",\n      \"MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION\",\n      \"MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION\"\n    ],\n    \"reader_modules\": [\"AC_Fence\", \"GCS_MAVLink\", \"ArduCopter\"],\n    \"handler_hint\": \"Fence upload commands update AC_PolyFence_loader arrays; AC_Fence::check_fence consumes polygons without an invalidation notification path.\"\n  },\n  {\n    \"state\": \"fence_return_point\",\n    \"display_name\": \"Fence return point\",\n    \"store_symbols\": [\n      \"AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)\",\n      \"AC_PolyFence_loader::set_return_point(const Vector2f&)\"\n    ],\n    \"store_fields\": [\n      \"AC_PolyFence_loader::_return_point\",\n      \"AC_PolyFence_loader::_return_point_valid\"\n    ],\n    \"load_patterns\": [\n      \"AC_PolyFence_loader::get_return_point\\\\(\\\\)\",\n      \"_return_point\"\n    ],\n    \"cache_field_regex\": \"_return_point|_return_point_valid\",\n    \"usage_tokens\": [\"fence\", \"return_point\"],\n    \"commands\": [\"MAV_CMD_NAV_FENCE_RETURN_POINT\"],\n    \"reader_modules\": [\"AC_Fence\", \"GCS_MAVLink\"],\n    \"handler_hint\": \"Return point upload updates AC_PolyFence_loader return point; fence return actions may read stale cached value.\"\n  }\n]}",
+    "tier": "strong",
+    "used_network": true
+  },
+  "overlay": {
+    "commands": {},
+    "reader_module_files": {},
+    "states": {}
+  },
+  "path_filters": [
+    "libraries/AC_Fence/*",
+    "libraries/AP_AHRS/*",
+    "libraries/GCS_MAVLink/*",
+    "ArduCopter/commands.cpp"
+  ],
+  "rejected": [
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 5811,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 58,
+            "snippet": "AP_GROUPINFO(\"ENABLE\", 0, AC_Fence, _enabled, 0),"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 144,
+            "snippet": "AP_GROUPINFO_FRAME(\"AUTOENABLE\", 10, AC_Fence, _auto_enabled, static_cast<uint8_t>(AutoEnable::ALWAYS_DISABLED), AP_PARAM_FRAME_PLANE | AP_PARAM_FRAME_COPTER | AP_PARAM_FRAME_TRICOPTER | AP_PARAM_FRAM"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 197,
+            "snippet": "if (_enabled) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 198,
+            "snippet": "_enabled_fences = _configured_fences.get() & ~AC_FENCE_TYPE_ALT_MIN;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 260,
+            "snippet": "if (_enabled != _last_enabled || _auto_enabled != _last_auto_enabled) {"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "invalid store symbol: 'AC_Fence::enable(bool)'",
+        "invalid store symbol: 'AC_Fence::disable()'",
+        "invalid store symbol: 'GCS_MAVLINK::handle_command_do_fence_enable(const mavlink_command_int_t&)'",
+        "invalid store field: 'AC_Fence::_enabled'",
+        "load pattern matched no source line: AC_Fence::get_enabled\\(\\)",
+        "load pattern matched no source line: AC_Fence::check_fence\\(\\)"
+      ],
+      "state": "fence_enabled"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "line": 5811,
+            "snippet": "case MAV_CMD_DO_FENCE_ENABLE:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 602,
+            "snippet": "auto breached_fences = _breached_fences;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 618,
+            "snippet": "AC_Fence::get_fence_names(_breached_fences, e);"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 744,
+            "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MAX) ||"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 766,
+            "snippet": "if ((_breached_fences & AC_FENCE_TYPE_ALT_MAX) != 0) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_Fence.cpp",
+            "line": 802,
+            "snippet": "if (!(_breached_fences & AC_FENCE_TYPE_ALT_MIN) ||"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "invalid store symbol: 'AC_Fence::check_fence()'",
+        "invalid store symbol: 'AC_Fence::clear_breach()'",
+        "invalid store field: 'AC_Fence::_breached'",
+        "invalid store field: 'AC_Fence::_breach_count'",
+        "invalid store field: 'AC_Fence::_breach_time'",
+        "invalid store field: 'AC_Fence::_breach_distance'",
+        "invalid store field: 'AC_Fence::_breach_sector'",
+        "load pattern matched no source line: AC_Fence::get_breaches\\(\\)",
+        "load pattern matched no source line: AC_Fence::get_breach_distance\\(\\)",
+        "load pattern matched no source line: AC_Fence::get_breach_sector\\(\\)"
+      ],
+      "state": "fence_breach"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 33,
+            "snippet": "MAV_CMD ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION; // initialised to avoid compiler warning"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 37,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 121,
+            "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 41,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 128,
+            "snippet": "case MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 52,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 142,
+            "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION:"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 48,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 138,
+            "snippet": "case MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION:"
+          }
+        ],
+        "load_hits": [],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "ArduCopter": [
+            "ArduCopter/commands.cpp"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "invalid store symbol: 'AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)'",
+        "invalid store symbol: 'AC_PolyFence_loader::load_polygon_from_file(const char*)'",
+        "invalid store symbol: 'AC_PolyFence_loader::clear()'",
+        "invalid store symbol: 'MissionItemProtocol_Fence::append_item(const mavlink_mission_item_int_t&)'",
+        "invalid store field: 'AC_PolyFence_loader::_points'",
+        "invalid store field: 'AC_PolyFence_loader::_point_counts'",
+        "invalid store field: 'AC_PolyFence_loader::_num_polys'",
+        "invalid store field: 'AC_PolyFence_loader::_total_fence_count'",
+        "invalid store field: 'AC_PolyFence_loader::_loaded'",
+        "load pattern matched no source line: AC_PolyFence_loader::get_num_polys\\(\\)",
+        "load pattern matched no source line: AC_PolyFence_loader::get_num_points\\(\\)",
+        "load pattern matched no source line: AC_PolyFence_loader::check_inclusion\\(\\)",
+        "load pattern matched no source line: AC_PolyFence_loader::get_loaded\\(\\)"
+      ],
+      "state": "fence_polygon_items"
+    },
+    {
+      "evidence": {
+        "command_hits": [
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 45,
+            "snippet": "ret_cmd = MAV_CMD_NAV_FENCE_RETURN_POINT;"
+          },
+          {
+            "file": "libraries/GCS_MAVLink/MissionItemProtocol_Fence.cpp",
+            "line": 135,
+            "snippet": "case MAV_CMD_NAV_FENCE_RETURN_POINT:"
+          }
+        ],
+        "load_hits": [
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 1055,
+            "snippet": "_loaded_return_point = nullptr;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 1056,
+            "snippet": "_loaded_return_point_lla = nullptr;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 1344,
+            "snippet": "if (_loaded_return_point != nullptr) {"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 1349,
+            "snippet": "_loaded_return_point = next_storage_point;"
+          },
+          {
+            "file": "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "line": 1350,
+            "snippet": "if (_loaded_return_point_lla != nullptr) {"
+          }
+        ],
+        "reader_files": {
+          "AC_Fence": [
+            "libraries/AC_Fence/AC_Fence.cpp",
+            "libraries/AC_Fence/AC_Fence.h",
+            "libraries/AC_Fence/AC_Fence_config.h",
+            "libraries/AC_Fence/AC_PolyFence_loader.cpp",
+            "libraries/AC_Fence/AC_PolyFence_loader.h",
+            "libraries/AC_Fence/LogStructure.h"
+          ],
+          "GCS_MAVLink": [
+            "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+            "libraries/GCS_MAVLink/GCS_MAVLink.h",
+            "libraries/GCS_MAVLink/GCS.cpp",
+            "libraries/GCS_MAVLink/GCS.h",
+            "libraries/GCS_MAVLink/GCS_Common.cpp",
+            "libraries/GCS_MAVLink/GCS_CrashTrigger.cpp",
+            "libraries/GCS_MAVLink/GCS_DeviceOp.cpp",
+            "libraries/GCS_MAVLink/GCS_Dummy.cpp"
+          ]
+        },
+        "store_field_hits": [],
+        "store_symbol_hits": []
+      },
+      "reasons": [
+        "invalid store symbol: 'AC_PolyFence_loader::process_mission_item(const mavlink_mission_item_int_t&)'",
+        "invalid store symbol: 'AC_PolyFence_loader::set_return_point(const Vector2f&)'",
+        "invalid store field: 'AC_PolyFence_loader::_return_point'",
+        "invalid store field: 'AC_PolyFence_loader::_return_point_valid'",
+        "load pattern matched no source line: AC_PolyFence_loader::get_return_point\\(\\)"
+      ],
+      "state": "fence_return_point"
+    }
+  ],
+  "repo_root": "/home/trix/Desktop/drone-audit-agent-82C0/reference/ardupilot"
+}

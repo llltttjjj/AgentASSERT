@@ -80,3 +80,15 @@ def test_unsupported_mode_fails_compilable():
     ok, err = oracle_compilable({"mode": "nope"})
     assert ok is False
     assert "nope" in err
+
+
+def test_malformed_params_fails_compilable():
+    ok, err = oracle_compilable(
+        {
+            "mode": "home_boundary_breach",
+            "params": ["fence_type", "position_tolerance_m"],
+            "assertions": [{"id": "R1", "expected": True}],
+        }
+    )
+    assert ok is False
+    assert "params" in err
